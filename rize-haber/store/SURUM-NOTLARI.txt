@@ -1,5 +1,6 @@
 <tr-TR>
-Rize Haber 1.19 🍃
+Rize Haber 1.19.1 🍃
+• Daha akıcı: yenilemede donma ve sekme geçişinde takılma giderildi
 • Yeni: Ana ekran widget’ları; Hava Durumu, Son Haberler, Döviz-Altın-Çay, Çaykur Rizespor ve Hızlı Erişim
 • Widget’lar uygulamanın renk, tema ve yazı boyutunu kullanır, ~30 dakikada bir kendiliğinden güncellenir
 • Widget’taki habere dokununca haber doğrudan açılır

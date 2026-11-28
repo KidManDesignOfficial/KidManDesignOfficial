@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationBar } from 'expo-navigation-bar';
@@ -19,15 +19,15 @@ import { useRizeSky } from './src/components/RizeScene';
 import { useTabChrome } from './src/components/TabBackdrop';
 import { MARKET } from './src/economyScene';
 import { TEA_GLASS } from './src/teaScene';
-import DiscoverScreen from './src/screens/DiscoverScreen';
-import EconomyScreen from './src/screens/EconomyScreen';
-import NewsScreen from './src/screens/NewsScreen';
+import DiscoverScreenBase from './src/screens/DiscoverScreen';
+import EconomyScreenBase from './src/screens/EconomyScreen';
+import NewsScreenBase from './src/screens/NewsScreen';
 import Onboarding, { hasOnboarded } from './src/screens/Onboarding';
-import RizesporScreen from './src/screens/RizesporScreen';
-import SavedScreen from './src/screens/SavedScreen';
-import SettingsScreen from './src/screens/SettingsScreen';
-import TeaScreen from './src/screens/TeaScreen';
-import WeatherScreen from './src/screens/WeatherScreen';
+import RizesporScreenBase from './src/screens/RizesporScreen';
+import SavedScreenBase from './src/screens/SavedScreen';
+import SettingsScreenBase from './src/screens/SettingsScreen';
+import TeaScreenBase from './src/screens/TeaScreen';
+import WeatherScreenBase from './src/screens/WeatherScreen';
 import type { SkyChrome } from './src/weatherScene';
 import { loadSettings } from './src/storage';
 import { DISCOVER_ENABLED, ThemeProvider, useTheme, type Settings, type TabId, tint } from './src/theme';
@@ -43,6 +43,17 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ fade: true, duration: 350 });
 
 type Tab = TabId;
+
+// Ekranlar `memo` ile sarılır: sekme değişince yalnızca görünürlüğü değişen iki ekran yeniden çizilir.
+// (Eskiden her dokunuşta arka planda bağlı duran tüm ekranlar baştan çiziliyor, geçiş takılıyordu.)
+const NewsScreen = memo(NewsScreenBase);
+const SavedScreen = memo(SavedScreenBase);
+const RizesporScreen = memo(RizesporScreenBase);
+const TeaScreen = memo(TeaScreenBase);
+const EconomyScreen = memo(EconomyScreenBase);
+const WeatherScreen = memo(WeatherScreenBase);
+const DiscoverScreen = memo(DiscoverScreenBase);
+const SettingsScreen = memo(SettingsScreenBase);
 
 type TabDef = { id: Tab; label: string; icon: IconName; iconActive: IconName; title: string };
 
@@ -84,24 +95,33 @@ export default function App() {
 function Main() {
   const { colors, fs, settings } = useTheme();
   const startTab = settings.startTab;
-  const [tab, setTab] = useState<Tab>(startTab);
+  // Dokunulan sekme ve Ayarlar düğmesi: sekme çubuğu ve düğme bunlara ANINDA tepki verir.
+  const [pressedTab, setTab] = useState<Tab>(startTab);
+  const [settingsPressed, setShowSettings] = useState(false);
+  // Ekranın kendisi bir adım geriden gelir (React'in kesintiye uğratılabilen arka plan çizimi):
+  // yeni sekme hazırlanırken dokunuşlar ve sekme çubuğu donmaz; art arda dokunuşta yalnızca son sekme çizilir.
+  const tab = useDeferredValue(pressedTab);
+  const showSettings = useDeferredValue(settingsPressed);
   const [showSaved, setShowSaved] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
   const [weatherChrome, setWeatherChrome] = useState<SkyChrome | null>(null);
   // Her sekme ilk açıldığında yüklenir: açılış hızlanır, gereksiz ağ isteği ve pil harcanmaz.
-  const [mounted, setMounted] = useState<Set<Tab | 'settings'>>(() => new Set(['news', startTab]));
-  const mount = useCallback((t: Tab | 'settings') => {
-    setMounted((m) => (m.has(t) ? m : new Set(m).add(t)));
-  }, []);
+  // Bir kez açılan ekran bağlı kalır (veri ve kaydırma konumu korunur).
+  const [visited, setVisited] = useState<Set<Tab | 'settings'>>(() => new Set(['news', startTab]));
+  const shownNow: Tab | 'settings' = showSettings ? 'settings' : tab;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVisited((m) => (m.has(shownNow) ? m : new Set(m).add(shownNow)));
+  }, [shownNow]);
+  const mounted = (t: Tab | 'settings') => visited.has(t) || shownNow === t;
   const activeTab = TABS.find((t) => t.id === tab)!;
 
   const goTo = useCallback((t: Tab) => {
     tapFeedback();
     setTab(t);
     setShowSettings(false);
-    mount(t);
-  }, [mount]);
+  }, []);
+  const openTea = useCallback(() => goTo('tea'), [goTo]);
 
   useOpenNotifications(goTo, () => setShowSaved(false), setOpenMatchId);
 
@@ -121,7 +141,7 @@ function Main() {
   // Android geri tuşu: önce Ayarlar'ı / Kaydedilenler'i kapat, sonra açılış sekmesine dön.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (showSettings) {
+      if (settingsPressed) {
         setShowSettings(false);
         return true;
       }
@@ -129,15 +149,14 @@ function Main() {
         setShowSaved(false);
         return true;
       }
-      if (tab !== startTab) {
+      if (pressedTab !== startTab) {
         setTab(startTab);
-        mount(startTab);
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [showSaved, showSettings, tab, startTab, mount]);
+  }, [showSaved, settingsPressed, pressedTab, startTab]);
 
   const club = tab === 'rizespor' && !showSettings;
   const newsVisible = tab === 'news' && !showSettings;
@@ -248,16 +267,15 @@ function Main() {
         <Pressable
           onPress={() => {
             tapFeedback();
-            mount('settings');
             setShowSettings((v) => !v);
           }}
-          style={[styles.headerButton, showSettings && styles.headerButtonActive]}
+          style={[styles.headerButton, settingsPressed && styles.headerButtonActive]}
           accessibilityRole="button"
-          accessibilityState={{ selected: showSettings }}
-          accessibilityLabel={showSettings ? 'Ayarları kapat' : 'Ayarlar'}
+          accessibilityState={{ selected: settingsPressed }}
+          accessibilityLabel={settingsPressed ? 'Ayarları kapat' : 'Ayarlar'}
           hitSlop={6}
         >
-          <Icon name={showSettings ? 'close' : 'settings-outline'} size={20} color="#FFFFFF" />
+          <Icon name={settingsPressed ? 'close' : 'settings-outline'} size={20} color="#FFFFFF" />
         </Pressable>
       </View>
     </View>
@@ -280,32 +298,32 @@ function Main() {
           <FadeInView visible={!showSettings && tab === 'news' && showSaved} style={styles.screen}>
             <SavedScreen sky={rizeSky} active={newsVisible && showSaved} />
           </FadeInView>
-          {mounted.has('rizespor') ? (
+          {mounted('rizespor') ? (
             <FadeInView visible={!showSettings && tab === 'rizespor'} style={styles.screen}>
               <RizesporScreen openMatchId={openMatchId} active={club} />
             </FadeInView>
           ) : null}
-          {mounted.has('tea') ? (
+          {mounted('tea') ? (
             <FadeInView visible={teaVisible} style={styles.screen}>
               <TeaScreen active={teaVisible} />
             </FadeInView>
           ) : null}
-          {mounted.has('economy') ? (
+          {mounted('economy') ? (
             <FadeInView visible={economyVisible} style={styles.screen}>
-              <EconomyScreen active={economyVisible} onOpenTea={() => goTo('tea')} />
+              <EconomyScreen active={economyVisible} onOpenTea={openTea} />
             </FadeInView>
           ) : null}
-          {mounted.has('weather') ? (
+          {mounted('weather') ? (
             <FadeInView visible={weatherVisible} style={styles.screen}>
               <WeatherScreen active={weatherVisible} onSkyColors={setWeatherChrome} />
             </FadeInView>
           ) : null}
-          {DISCOVER_ENABLED && mounted.has('rize') ? (
+          {DISCOVER_ENABLED && mounted('rize') ? (
             <FadeInView visible={!showSettings && tab === 'rize'} style={styles.screen}>
               <DiscoverScreen active={!showSettings && tab === 'rize'} />
             </FadeInView>
           ) : null}
-          {mounted.has('settings') ? (
+          {mounted('settings') ? (
             <FadeInView visible={showSettings} style={styles.screen}>
               <SettingsScreen />
             </FadeInView>
@@ -314,7 +332,7 @@ function Main() {
 
         <TabBar
           tabs={TABS}
-          active={showSettings ? null : tab}
+          active={settingsPressed ? null : pressedTab}
           onPress={goTo}
           accent={tabAccent}
           idle={skyChrome ? 'rgba(255,255,255,0.62)' : colors.textMuted}

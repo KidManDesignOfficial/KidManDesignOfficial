@@ -111,8 +111,9 @@ export function foldTr(s: string): string {
 
 const STOP_WORDS = new Set(['ve', 'ile', 'bir', 'bu', 'da', 'de', 'icin', 'mi', 'ne', 'son', 'dakika', 'rize', 'rizede']);
 
-function titleTokens(title: string): Set<string> {
-  return new Set(foldTr(title).split(' ').filter((w) => w.length >= 3 && !STOP_WORDS.has(w)));
+/** Sadeleştirilmiş başlığın (bkz. `foldTr`) anlamlı sözcükleri. */
+function titleTokens(folded: string): Set<string> {
+  return new Set(folded.split(' ').filter((w) => w.length >= 3 && !STOP_WORDS.has(w)));
 }
 
 /**
@@ -120,9 +121,21 @@ function titleTokens(title: string): Set<string> {
  * ("Rize'de heyelan: yol kapandı" / "Rize'de heyelan nedeniyle yol kapandı") kelime örtüşmesiyle yakalanır.
  */
 export function sameStory(a: string, b: string): boolean {
-  const ta = titleTokens(a);
-  const tb = titleTokens(b);
-  if (ta.size < 3 || tb.size < 3) return foldTr(a) === foldTr(b);
+  return sameStoryKey(storyKey(a), storyKey(b));
+}
+
+/** Başlığın karşılaştırma anahtarı: bir kez hesaplanır, her karşılaştırmada yeniden üretilmez. */
+type StoryKey = { folded: string; tokens: Set<string> };
+
+function storyKey(title: string): StoryKey {
+  const folded = foldTr(title);
+  return { folded, tokens: titleTokens(folded) };
+}
+
+function sameStoryKey(a: StoryKey, b: StoryKey): boolean {
+  const ta = a.tokens;
+  const tb = b.tokens;
+  if (ta.size < 3 || tb.size < 3) return a.folded === b.folded;
   let common = 0;
   for (const w of ta) if (tb.has(w)) common++;
   // Kısa olan başlığın kelimelerinin çoğu uzun olanda da geçiyorsa aynı haber.
@@ -191,10 +204,15 @@ export function dedupeAndSort(items: NewsItem[]): NewsItem[] {
   const sorted = [...items].sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0));
   const ids = new Set<string>();
   const kept: NewsItem[] = [];
+  // Başlık anahtarları haber başına bir kez çıkarılır. Eskiden her karşılaştırmada iki başlık da
+  // yeniden sadeleştiriliyordu: 100 haberde ~5.000 karşılaştırma telefonda yenilemeyi saniyelerce donduruyordu.
+  const keys: StoryKey[] = [];
   for (const item of sorted) {
     if (ids.has(item.id) || ids.has(item.link)) continue;
-    const twin = kept.find((k) => sameStory(k.title, item.title));
-    if (twin) {
+    const key = storyKey(item.title);
+    const at = keys.findIndex((k) => sameStoryKey(k, key));
+    if (at >= 0) {
+      const twin = kept[at];
       if (!twin.summary && item.summary) twin.summary = item.summary;
       if (!twin.imageUrl && item.imageUrl) twin.imageUrl = item.imageUrl;
       continue;
@@ -202,6 +220,7 @@ export function dedupeAndSort(items: NewsItem[]): NewsItem[] {
     ids.add(item.id);
     ids.add(item.link);
     kept.push({ ...item });
+    keys.push(key);
   }
   return kept;
 }
