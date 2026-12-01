@@ -58,6 +58,18 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
     views.setOnClickPendingIntent(android.R.id.background, Links.pending(context, requestCode(0), tab))
   }
 
+  /**
+   * Kart başlığı (varsa): yumuşak tonlu yuvarlak rozette vurgu renkli simge, başlık ve sağda kısa bilgi.
+   * Alçak düzenlerde başlık yoksa ilgili görünümler bulunmaz ve bu ayarlar yok sayılır.
+   */
+  protected fun header(views: RemoteViews, style: WidgetStyle) {
+    style.tint(views, R.id.rw_header_chip, WidgetStyle::soft)
+    style.tint(views, R.id.rw_header_icon) { it.accent }
+    style.text(views, R.id.rw_title, 14f) { it.text }
+    style.text(views, R.id.rw_updated, 12f) { it.muted }
+    style.text(views, R.id.rw_empty, 13f) { it.muted }
+  }
+
   /** Widget türüne göre ayrık istek kodları: 1000 weather, 2000 news … + dokunma noktası. */
   protected fun requestCode(slot: Int): Int = (KINDS.indexOf(kind) + 1) * 1000 + slot
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dolu zemin üzerindeki yarı saydam iç panel (Hava: önümüzdeki saatler). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#24FFFFFF" />
+  <corners android:radius="@dimen/rw_inner_radius" />
+</shape>

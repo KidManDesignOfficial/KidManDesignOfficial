@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hızlı Erişim widget'ı: beş sekmeye tek dokunuşla geçiş (her düğme en az 48dp dokunma alanı). -->
+<!--
+  Hızlı Erişim widget'ı: beş sekmeye tek dokunuş. Düğmeler yumuşak tonlu kare zemin üzerinde vurgu renkli
+  simgedir (her biri en az 48dp dokunma alanı). Alçak boyutta etiketler gizlenir, sesli adlar kalır.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -18,108 +21,43 @@
       android:layout_height="match_parent"
       android:gravity="center_vertical"
       android:orientation="horizontal"
-      android:paddingStart="6dp"
-      android:paddingTop="8dp"
-      android:paddingEnd="6dp"
-      android:paddingBottom="8dp">
+      android:paddingStart="8dp"
+      android:paddingTop="6dp"
+      android:paddingEnd="8dp"
+      android:paddingBottom="6dp">
 
     <LinearLayout android:id="@+id/rw_s0" style="@style/RwShortcut">
-      <FrameLayout style="@style/RwShortcutCircle">
-        <ImageView
-            android:id="@+id/rw_s0_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_circle"
-            android:tint="#1B6B3A" />
-        <ImageView
-            android:id="@+id/rw_s0_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_news"
-            android:tint="#FFFFFF" />
+      <FrameLayout style="@style/RwShortcutTile">
+        <ImageView android:id="@+id/rw_s0_bg" style="@style/RwShortcutTileBg" />
+        <ImageView android:id="@+id/rw_s0_icon" style="@style/RwShortcutIcon" android:src="@drawable/rw_ic_news" />
       </FrameLayout>
       <TextView android:id="@+id/rw_s0_label" style="@style/RwShortcutLabel" android:text="@string/rw_tab_news" />
     </LinearLayout>
     <LinearLayout android:id="@+id/rw_s1" style="@style/RwShortcut">
-      <FrameLayout style="@style/RwShortcutCircle">
-        <ImageView
-            android:id="@+id/rw_s1_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_circle"
-            android:tint="#1B6B3A" />
-        <ImageView
-            android:id="@+id/rw_s1_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_football"
-            android:tint="#FFFFFF" />
+      <FrameLayout style="@style/RwShortcutTile">
+        <ImageView android:id="@+id/rw_s1_bg" style="@style/RwShortcutTileBg" />
+        <ImageView android:id="@+id/rw_s1_icon" style="@style/RwShortcutIcon" android:src="@drawable/rw_ic_football" />
       </FrameLayout>
       <TextView android:id="@+id/rw_s1_label" style="@style/RwShortcutLabel" android:text="@string/rw_tab_rizespor" />
     </LinearLayout>
     <LinearLayout android:id="@+id/rw_s2" style="@style/RwShortcut">
-      <FrameLayout style="@style/RwShortcutCircle">
-        <ImageView
-            android:id="@+id/rw_s2_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_circle"
-            android:tint="#1B6B3A" />
-        <ImageView
-            android:id="@+id/rw_s2_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_tea"
-            android:tint="#FFFFFF" />
+      <FrameLayout style="@style/RwShortcutTile">
+        <ImageView android:id="@+id/rw_s2_bg" style="@style/RwShortcutTileBg" />
+        <ImageView android:id="@+id/rw_s2_icon" style="@style/RwShortcutIcon" android:src="@drawable/rw_ic_tea" />
       </FrameLayout>
       <TextView android:id="@+id/rw_s2_label" style="@style/RwShortcutLabel" android:text="@string/rw_tab_tea" />
     </LinearLayout>
     <LinearLayout android:id="@+id/rw_s3" style="@style/RwShortcut">
-      <FrameLayout style="@style/RwShortcutCircle">
-        <ImageView
-            android:id="@+id/rw_s3_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_circle"
-            android:tint="#1B6B3A" />
-        <ImageView
-            android:id="@+id/rw_s3_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_economy"
-            android:tint="#FFFFFF" />
+      <FrameLayout style="@style/RwShortcutTile">
+        <ImageView android:id="@+id/rw_s3_bg" style="@style/RwShortcutTileBg" />
+        <ImageView android:id="@+id/rw_s3_icon" style="@style/RwShortcutIcon" android:src="@drawable/rw_ic_economy" />
       </FrameLayout>
       <TextView android:id="@+id/rw_s3_label" style="@style/RwShortcutLabel" android:text="@string/rw_tab_economy" />
     </LinearLayout>
     <LinearLayout android:id="@+id/rw_s4" style="@style/RwShortcut">
-      <FrameLayout style="@style/RwShortcutCircle">
-        <ImageView
-            android:id="@+id/rw_s4_bg"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_circle"
-            android:tint="#1B6B3A" />
-        <ImageView
-            android:id="@+id/rw_s4_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_weather"
-            android:tint="#FFFFFF" />
+      <FrameLayout style="@style/RwShortcutTile">
+        <ImageView android:id="@+id/rw_s4_bg" style="@style/RwShortcutTileBg" />
+        <ImageView android:id="@+id/rw_s4_icon" style="@style/RwShortcutIcon" android:src="@drawable/rw_ic_weather" />
       </FrameLayout>
       <TextView android:id="@+id/rw_s4_label" style="@style/RwShortcutLabel" android:text="@string/rw_tab_weather" />
     </LinearLayout>

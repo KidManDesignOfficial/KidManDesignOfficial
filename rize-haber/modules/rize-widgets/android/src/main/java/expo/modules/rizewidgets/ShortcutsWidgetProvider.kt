@@ -3,7 +3,10 @@ package expo.modules.rizewidgets
 import android.content.Context
 import android.widget.RemoteViews
 
-/** Hızlı Erişim: beş sekmeye tek dokunuş. Veri gerektirmez; yalnızca uygulamanın renklerini alır. */
+/**
+ * Hızlı Erişim: beş sekmeye tek dokunuş. Veri gerektirmez; yalnızca uygulamanın renklerini alır.
+ * Düğmeler yumuşak tonlu kare zemin üzerinde vurgu renkli simgedir.
+ */
 class ShortcutsWidgetProvider : BaseWidgetProvider() {
   override val kind = Kinds.SHORTCUTS
   override val defaultSize = WidgetSize(250, 40)
@@ -21,13 +24,14 @@ class ShortcutsWidgetProvider : BaseWidgetProvider() {
   override fun build(context: Context, snapshot: Snapshot?, style: WidgetStyle, size: WidgetSize): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.rw_shortcuts)
     style.tint(views, R.id.rw_bg) { it.bg }
-    // Etiketler dar widget'ta ve büyük yazıda sığmazsa gizlenir; düğmeler yine sesli adlarıyla okunur.
-    val labels = size.height >= 64 * style.textScale && size.width >= 220 * style.textScale
+    // Etiketler yalnızca düğmenin altına tam sığıyorsa görünür (46dp düğme + 5dp + yazı + kenar boşlukları);
+    // gizliyken düğmeler yine sesli adlarıyla okunur.
+    val labels = size.height >= 84 * style.textScale && size.width >= 240 * style.textScale
     cells.forEachIndexed { i, c ->
       val name = context.getString(c.name)
-      style.tint(views, c.bg) { it.accent }
-      style.tint(views, c.icon) { it.onFill }
-      style.text(views, c.label, 11f) { it.text }
+      style.tint(views, c.bg, WidgetStyle::soft)
+      style.tint(views, c.icon) { it.accent }
+      style.text(views, c.label, 12f) { it.text }
       visible(views, c.label, labels)
       views.setOnClickPendingIntent(c.root, Links.pending(context, requestCode(i), c.tab))
       views.setContentDescription(c.root, "$name sekmesini aç")

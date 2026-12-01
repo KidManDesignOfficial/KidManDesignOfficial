@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "CANLI" etiketi: anlam taşıyan kırmızı, tek renk düzeninde de korunur (uygulamadaki gibi). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#FFD93636" />
+  <corners android:radius="999dp" />
+</shape>

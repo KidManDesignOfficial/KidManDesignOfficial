@@ -285,6 +285,22 @@ test('Android modülü: uygulama hiç açılmadıysa kullanılan varsayılan ren
   assert.deepEqual(block('dark'), theme.dark);
 });
 
+test('Android modülü: düzenler ve çizimler yalnızca tanımlı stil, ölçü ve çizimlere başvurur', () => {
+  const res = new URL('android/src/main/res/', MOD);
+  const values = ['values/rw_dimens.xml', 'values/rw_styles.xml', 'values/rw_strings.xml'].map((p) => readFileSync(new URL(p, res), 'utf8')).join('\n');
+  const v31 = readFileSync(new URL('values-v31/rw_dimens.xml', res), 'utf8');
+  for (const dir of ['layout/', 'drawable/']) {
+    for (const f of readdirSync(new URL(dir, res))) {
+      const xml = readFileSync(new URL(dir + f, res), 'utf8');
+      for (const [, kind, name] of xml.matchAll(/@(style|dimen|drawable|string)\/(\w+)/g)) {
+        if (kind === 'drawable') assert.ok(existsSync(new URL(`drawable/${name}.xml`, res)), `${f}: @drawable/${name} yok`);
+        else assert.ok(values.includes(`name="${name}"`), `${f}: @${kind}/${name} tanımlı değil`);
+        if (kind === 'dimen') assert.ok(v31.includes(`name="${name}"`), `${f}: @dimen/${name} Android 12+ için de tanımlı olmalı`);
+      }
+    }
+  }
+});
+
 test('Android modülü: düzenlerde yalnızca RemoteViews destekli görünümler ve kodda kullanılan her kimlik var', () => {
   const allowed = new Set(['FrameLayout', 'LinearLayout', 'ImageView', 'TextView']);
   const layoutDir = new URL('android/src/main/res/layout/', MOD);
@@ -302,6 +318,9 @@ test('Android modülü: düzenlerde yalnızca RemoteViews destekli görünümler
     for (const [, id] of kt.matchAll(/(?<!android\.)R\.id\.(\w+)/g)) assert.ok(ids.has(id), `${f}: R.id.${id} hiçbir düzende yok`);
     for (const [, d] of kt.matchAll(/R\.drawable\.(\w+)/g)) {
       assert.ok(existsSync(new URL(`android/src/main/res/drawable/${d}.xml`, MOD)), `${f}: R.drawable.${d} yok`);
+    }
+    for (const [, l] of kt.matchAll(/R\.layout\.(\w+)/g)) {
+      assert.ok(existsSync(new URL(`android/src/main/res/layout/${l}.xml`, MOD)), `${f}: R.layout.${l} yok`);
     }
   }
 });

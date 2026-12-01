@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Android 12 öncesi: başlatıcıların çoğuyla uyumlu köşe. -->
-  <dimen name="rw_radius">20dp</dimen>
+  <!-- Android 12 öncesi: başlatıcıların çoğuyla uyumlu köşeler. -->
+  <dimen name="rw_radius">22dp</dimen>
+  <!-- İç paneller (saat paneli, düğmeler): dış köşeden küçük, eş merkezli görünür. -->
+  <dimen name="rw_inner_radius">12dp</dimen>
   <dimen name="rw_padding">14dp</dimen>
 </resources>
