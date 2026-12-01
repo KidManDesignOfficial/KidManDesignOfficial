@@ -101,7 +101,7 @@ async function writeSnapshot(): Promise<void> {
   const snapshot = buildSnapshot({
     now,
     textScale: TEXT_SCALES[settings.textSize].scale,
-    theme: widgetTheme({ accent: settings.accent, palette: settings.palette, monochrome: settings.monochrome, mode: settings.mode }),
+    theme: widgetTheme({ accent: settings.accent, monochrome: settings.monochrome, mode: settings.mode }),
     weather: weather ? { place: place.name, weather: weather.weather, savedAt: weather.savedAt } : null,
     news: news ? { items: news.items, savedAt: news.savedAt } : null,
     markets: markets ? { markets, savedAt: markets.fetchedAt } : null,

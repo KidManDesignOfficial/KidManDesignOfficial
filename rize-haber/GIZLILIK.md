@@ -1,6 +1,6 @@
 # Rize Haber – Gizlilik Politikası
 
-**Yürürlük tarihi:** 26 Kasım 2026
+**Yürürlük tarihi:** 1 Aralık 2026
 
 Rize Haber, Rize’nin haberlerini, hava durumunu, yaş çay alım fiyatını, döviz ve altın fiyatlarını ve
 Çaykur Rizespor maç bilgilerini sunan bağımsız bir mobil uygulamadır. Bu metin, uygulamanın hangi verileri
@@ -19,7 +19,7 @@ nasıl kullandığını açıklar.
 
 Aşağıdakiler yalnızca telefonunuzun uygulama depolamasında tutulur, hiçbir sunucuya gönderilmez:
 
-- Görünüm ayarları (tema, renk, renk düzeni, sekme arka planları, yazı boyutu, açılış sekmesi) ve varsayılan hava durumu konumu
+- Görünüm ayarları (açık/koyu görünüm, renk, renk düzeni, sekme arka planları, yazı boyutu, açılış sekmesi) ve varsayılan hava durumu konumu
 - Kaydettiğiniz haberler
 - Bildirim tercihleriniz
 - Çevrimdışı kullanım için son indirilen haber, hava durumu, çay fiyatı, döviz/altın ve Rizespor verileri

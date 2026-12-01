@@ -144,8 +144,8 @@ export default function WidgetSettings() {
             : Platform.OS === 'android'
               ? 'Ana ekranda boş bir yere basılı tutun → Widget’lar → Rize Haber’i seçin. '
               : 'Widget’lar Android telefonlarda kullanılabilir. '}
-          Widget’lar ana ekrandayken yaklaşık 30 dakikada bir kendiliğinden güncellenir; uygulamadaki renk, tema ve
-          yazı boyutunu kullanır. Uygulama simgesine basılı tutarak da Haberler, Rizespor, Çay ve Hava’ya doğrudan
+          Widget’lar ana ekrandayken yaklaşık 30 dakikada bir kendiliğinden güncellenir; uygulamadaki renk, açık/koyu
+          görünüm ve yazı boyutunu kullanır. Uygulama simgesine basılı tutarak da Haberler, Rizespor, Çay ve Hava’ya doğrudan
           gidebilirsiniz.
         </Text>
       </View>

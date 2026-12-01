@@ -197,15 +197,15 @@ test('pickMatch: canlı maç > yeni biten maç (18 sa) > sıradaki maç > son so
 
 test('widgetTheme: açık ve koyu palet geçerli renkler; tek renk düzeni vurguyu korur', () => {
   for (const monochrome of [false, true]) {
-    const t = widgetTheme({ accent: 'deniz', palette: 'klasik', monochrome, mode: 'system' });
+    const t = widgetTheme({ accent: 'deniz', monochrome, mode: 'system' });
     for (const p of [t.light, t.dark]) for (const v of Object.values(p)) assert.match(v, HEX);
     assert.notEqual(t.light.bg, t.dark.bg);
   }
-  assert.equal(widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'light' }).light.accent, '#1B6B3A');
+  assert.equal(widgetTheme({ accent: 'cay', monochrome: false, mode: 'light' }).light.accent, '#1B6B3A');
 });
 
 test('buildSnapshot: eksik kaynaklar null olur, JSON olarak gidip gelir', () => {
-  const theme = widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'dark' });
+  const theme = widgetTheme({ accent: 'cay', monochrome: false, mode: 'dark' });
   const empty = buildSnapshot({ now: NOW, textScale: 1, theme, weather: null, news: null, markets: null, tea: null, match: null });
   assert.equal(empty.v, SNAPSHOT_VERSION);
   assert.equal(empty.weather, null);
@@ -280,7 +280,7 @@ test('Android modülü: uygulama hiç açılmadıysa kullanılan varsayılan ren
     if (/onFill = Color\.WHITE/.test(m[1])) colors.onFill = '#FFFFFF';
     return colors;
   };
-  const theme = widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'system' });
+  const theme = widgetTheme({ accent: 'cay', monochrome: false, mode: 'system' });
   assert.deepEqual(block('light'), theme.light);
   assert.deepEqual(block('dark'), theme.dark);
 });

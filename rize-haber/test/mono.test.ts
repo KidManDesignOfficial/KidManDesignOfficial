@@ -24,7 +24,7 @@ test('kapalıyken renkler değişmez; açıkken colors.mono dolu', () => {
   assert.equal(off.mono, null);
   assert.equal(tint(off, '#7BE0A6'), '#7BE0A6');
   assert.equal(sceneTint(off, '#050D1C'), '#050D1C');
-  assert.ok(buildColors('cay', true, 'klasik', true).mono);
+  assert.ok(buildColors('cay', true, true).mono);
 });
 
 test('sahne filtresi gri pikseli seçilen rengin tonuna boyar (her renk için ±8°; açık gride kırpılma payı)', () => {
@@ -68,7 +68,7 @@ test('JS tonlaması filtreyle birebir aynı: başlık ile sahnenin ilk rengi ara
 test('tek renkte her sekmenin ve her arka planın çerçevesi beyaz yazıyla okunur (≥ 4,5:1)', () => {
   const chromes = [STADIUM_CHROME, TEA_CHROME, ECON_CHROME, ...Object.values(BACKDROPS).flatMap((list) => list.flatMap((b) => (b.scene ? [b.scene.chrome] : [])))];
   for (const id of accents) {
-    const c = buildColors(id, true, 'klasik', true);
+    const c = buildColors(id, true, true);
     for (const ch of chromes) {
       for (const which of ['header', 'footer'] as const) {
         const toned = sceneTint(c, ch[which]);

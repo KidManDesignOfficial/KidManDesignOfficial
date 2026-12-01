@@ -13,12 +13,12 @@ import { syncWidgets } from './sync';
 /**
  * - Açılışta: kısayolları yayımlar, arka plan görevini (widget varsa) kaydeder, widget'ları tazeler.
  * - Arka plana geçerken: ekranların o ana kadar indirdiği en yeni veriyle widget'ları günceller.
- * - Görünüm ayarı değişince (renk, palet, tek renk, tema, yazı boyutu, varsayılan konum): widget'lar
+ * - Görünüm ayarı değişince (renk, tek renk, açık/koyu, yazı boyutu, varsayılan konum): widget'lar
  *   kısa bir beklemeyle yeni ayarlarla yeniden çizilir.
  */
 export function useWidgetSync(): void {
   const { settings } = useTheme();
-  const { accent, palette, monochrome, mode, textSize, weatherLocationId } = settings;
+  const { accent, monochrome, mode, textSize, weatherLocationId } = settings;
   const first = useRef(true);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function useWidgetSync(): void {
       syncWidgets();
     }, delay);
     return () => clearTimeout(t);
-  }, [accent, palette, monochrome, mode, textSize, weatherLocationId]);
+  }, [accent, monochrome, mode, textSize, weatherLocationId]);
 }
 
 /**

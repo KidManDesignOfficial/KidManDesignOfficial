@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 /**
  * Widget'ın renklerini ve yazı boyutlarını uygular.
  *
- * - Renkler uygulamanın temasından gelir (vurgu rengi, palet, "Tek renk" düzeni). Tema "Sistem" ise
+ * - Renkler uygulamanın temasından gelir (vurgu rengi, "Tek renk" düzeni). Tema "Sistem" ise
  *   Android 12+ telefonda iki renk birden verilir ve sistem, koyu moda geçildiği an doğru olanı seçer
  *   (`setColorInt`); daha eski sürümlerde widget çizildiği andaki mod kullanılır.
  * - Yazılar `sp` birimindedir, yani telefonun yazı boyutu ayarına uyar; üstüne uygulamadaki

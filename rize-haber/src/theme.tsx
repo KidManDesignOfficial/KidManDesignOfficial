@@ -8,19 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
-import {
-  ACCENTS,
-  PALETTES,
-  PALETTE_IDS,
-  TEXT_SCALES,
-  buildColors,
-  sceneTint,
-  tint,
-  type AccentId,
-  type Colors,
-  type PaletteId,
-  type TextSize,
-} from './colors';
+import { ACCENTS, TEXT_SCALES, buildColors, sceneTint, tint, type AccentId, type Colors, type TextSize } from './colors';
 import { DEFAULT_BACKDROPS, sanitizeBackdrops, type BackdropChoice } from './backdrops';
 import { WEATHER_LOCATIONS } from './config';
 import { setHapticsEnabled } from './haptics';
@@ -40,13 +28,11 @@ export const DISCOVER_ENABLED = false;
 export const TAB_IDS: TabId[] = (['news', 'rizespor', 'tea', 'economy', 'weather', 'rize'] as TabId[]).filter(
   (id) => DISCOVER_ENABLED || id !== 'rize',
 );
-export { ACCENTS, PALETTES, PALETTE_IDS, TEXT_SCALES, sceneTint, tint };
-export type { AccentId, Colors, PaletteId, TextSize };
+export { ACCENTS, TEXT_SCALES, sceneTint, tint };
+export type { AccentId, Colors, TextSize };
 
 export type Settings = {
   accent: AccentId;
-  /** Zemin/kart/metin paleti (Klasik, Kâğıt, Yayla Sisi…). */
-  palette: PaletteId;
   /**
    * "Tek renk" düzeni: her sekmenin kendi renkleri (stadyum yeşili, altın sarısı, gökyüzü mavisi)
    * yerine sahneler, başlıklar ve vurgular seçilen rengin tonlarına bürünür.
@@ -73,7 +59,6 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   accent: 'cay',
-  palette: 'klasik',
   monochrome: false,
   mode: 'system',
   textSize: 'normal',
@@ -87,13 +72,16 @@ export const DEFAULT_SETTINGS: Settings = {
   backdrops: DEFAULT_BACKDROPS,
 };
 
-/** Telefonda saklı (eski sürümden kalma ya da bozuk olabilecek) ayarları güvenli hâle getirir. */
+/**
+ * Telefonda saklı (eski sürümden kalma ya da bozuk olabilecek) ayarları güvenli hâle getirir.
+ * Yalnızca bilinen alanlar taşınır: 1.19.1'e kadar seçilebilen tema (`palette`) gibi kaldırılmış
+ * ayarlar burada düşer, herkes aynı zemin tonlarını kullanır.
+ */
 export function sanitizeSettings(stored: Partial<Settings> | null | undefined): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
   const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
   return {
     accent: s.accent in ACCENTS ? s.accent : DEFAULT_SETTINGS.accent,
-    palette: PALETTE_IDS.includes(s.palette) ? s.palette : DEFAULT_SETTINGS.palette,
     monochrome: bool(s.monochrome, false),
     mode: s.mode === 'light' || s.mode === 'dark' || s.mode === 'system' ? s.mode : DEFAULT_SETTINGS.mode,
     textSize: s.textSize in TEXT_SCALES ? s.textSize : DEFAULT_SETTINGS.textSize,
@@ -145,8 +133,8 @@ export function ThemeProvider({ children, initial }: { children: ReactNode; init
 
   const isDark = settings.mode === 'dark' || (settings.mode === 'system' && systemScheme === 'dark');
   const colors = useMemo(
-    () => buildColors(settings.accent, isDark, settings.palette, settings.monochrome),
-    [settings.accent, isDark, settings.palette, settings.monochrome],
+    () => buildColors(settings.accent, isDark, settings.monochrome),
+    [settings.accent, isDark, settings.monochrome],
   );
   const scale = TEXT_SCALES[settings.textSize].scale;
   const fs = useCallback((size: number) => Math.round(size * scale), [scale]);
