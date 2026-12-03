@@ -37,8 +37,16 @@ adb shell screencap -p /sdcard/imsakiye.png && adb pull /sdcard/imsakiye.png smo
 # Namaz vakti bildirimi (uçtan uca): izinleri ver, karttaki anahtara dokun, sistemde alarmların kurulduğunu
 # ve deneme bildiriminin vakit kanalına düştüğünü denetle. Anahtar bulunamazsa yalnızca not düşülür.
 center() { # $1: uiautomator özniteliği (ör. content-desc="..."); ekrandaki öğenin ortası ya da boş
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  local B
+  adb shell rm -f /sdcard/ui.xml
+  local OUT B
+  # Sürekli canlanan sahnede "boşta durum" beklenemeyebilir; birkaç kez dene, sonucu kayda yaz.
+  for _ in 1 2 3; do
+    OUT=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')
+    echo "$OUT" | grep -q "dumped to" && break
+    sleep 1
+  done
+  echo "[ui] $1 → $OUT" >&2
+  adb shell cat /sdcard/ui.xml > smoke/ui-son.xml 2>/dev/null
   B=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -F "$1" | grep -oE 'bounds="[^"]+"' | head -1)
   [ -z "$B" ] && return 0
   read -r X1 Y1 X2 Y2 <<< "$(echo "$B" | grep -oE '[0-9]+' | tr '\n' ' ')"
@@ -77,7 +85,8 @@ if [ -n "$SW" ]; then
   fi
   adb shell screencap -p /sdcard/bildirim.png && adb pull /sdcard/bildirim.png smoke/ekran-vakit-bildirimi.png
 else
-  echo "NOT: Vakit bildirimi anahtarı bulunamadı"
+  echo "NOT: Vakit bildirimi anahtarı bulunamadı. Ekrandaki erişilebilirlik etiketleri:"
+  grep -oE '(content-desc|text)="[^"]+"' smoke/ui-son.xml 2>/dev/null | sort -u | head -40
 fi
 
 adb logcat -d > smoke/logcat.txt
