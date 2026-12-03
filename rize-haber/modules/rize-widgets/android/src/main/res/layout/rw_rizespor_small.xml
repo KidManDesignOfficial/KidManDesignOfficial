@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Çaykur Rizespor, alçak boyut (4×1): ev sahibi · saat/skor · deplasman; altında gün ya da dakika. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <ImageView
+      android:id="@+id/rw_bg"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:importantForAccessibility="no"
+      android:scaleType="fitXY"
+      android:src="@drawable/rw_bg" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="@dimen/rw_padding"
+      android:paddingTop="8dp"
+      android:paddingEnd="@dimen/rw_padding"
+      android:paddingBottom="8dp">
+
+    <TextView android:id="@+id/rw_empty" style="@style/RwEmpty" android:layout_width="0dp" android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:id="@+id/rw_score_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+      <FrameLayout style="@style/RwTeamBadge" android:layout_width="32dp" android:layout_height="32dp">
+        <ImageView android:id="@+id/rw_home_badge_bg" style="@style/RwChipBg" android:tint="#1B6B3A" />
+        <TextView android:id="@+id/rw_home_badge" style="@style/RwTeamBadgeText" android:textSize="14sp" android:text="R" />
+      </FrameLayout>
+      <TextView
+          android:id="@+id/rw_home"
+          style="@style/RwTeamName"
+          android:layout_width="0dp"
+          android:layout_marginStart="8dp"
+          android:layout_marginTop="0dp"
+          android:layout_weight="1"
+          android:gravity="start|center_vertical"
+          android:text="Çaykur Rizespor" />
+
+      <LinearLayout
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:gravity="center_horizontal"
+          android:minWidth="84dp"
+          android:orientation="vertical"
+          android:paddingStart="4dp"
+          android:paddingEnd="4dp">
+        <TextView
+            android:id="@+id/rw_center"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="19:00"
+            android:textColor="#16201A"
+            android:textSize="24sp" />
+        <TextView
+            android:id="@+id/rw_center_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Bugün"
+            android:textColor="#1B6B3A"
+            android:textSize="12sp" />
+      </LinearLayout>
+
+      <TextView
+          android:id="@+id/rw_away"
+          style="@style/RwTeamName"
+          android:layout_width="0dp"
+          android:layout_marginEnd="8dp"
+          android:layout_marginTop="0dp"
+          android:layout_weight="1"
+          android:gravity="end|center_vertical"
+          android:text="Trabzonspor" />
+      <FrameLayout style="@style/RwTeamBadge" android:layout_width="32dp" android:layout_height="32dp">
+        <ImageView android:id="@+id/rw_away_badge_bg" style="@style/RwChipBg" />
+        <TextView android:id="@+id/rw_away_badge" style="@style/RwTeamBadgeText" android:textColor="#1B6B3A" android:textSize="14sp" android:text="T" />
+      </FrameLayout>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

@@ -9,7 +9,7 @@
  *
  * Saf modüldür (React Native içermez).
  */
-import { buildColors, type AccentId, type Colors, type PaletteId } from '../colors.ts';
+import { buildColors, type AccentId, type Colors } from '../colors.ts';
 import { gramGoldTry, formatRate, type Markets } from '../markets.ts';
 import type { Match } from '../rizespor/parse.ts';
 import type { NewsItem } from '../rss.ts';
@@ -138,11 +138,11 @@ export function widgetPalette(colors: Colors): WidgetPalette {
   };
 }
 
-export function widgetTheme(o: { accent: AccentId; palette: PaletteId; monochrome: boolean; mode: WidgetTheme['mode'] }): WidgetTheme {
+export function widgetTheme(o: { accent: AccentId; monochrome: boolean; mode: WidgetTheme['mode'] }): WidgetTheme {
   return {
     mode: o.mode,
-    light: widgetPalette(buildColors(o.accent, false, o.palette, o.monochrome)),
-    dark: widgetPalette(buildColors(o.accent, true, o.palette, o.monochrome)),
+    light: widgetPalette(buildColors(o.accent, false, o.monochrome)),
+    dark: widgetPalette(buildColors(o.accent, true, o.monochrome)),
   };
 }
 

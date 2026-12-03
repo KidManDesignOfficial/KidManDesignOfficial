@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dolu widget'ların (Hava) üstündeki ışık geçişi: sol üst hafif aydınlık, sağ alt hafif gölgeli.
+  Beyaz/siyah saydamlıkla çizildiği için her vurgu rengiyle ve tek renk düzeniyle uyumludur.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient
+      android:angle="315"
+      android:centerColor="#00FFFFFF"
+      android:endColor="#2E000000"
+      android:startColor="#2EFFFFFF"
+      android:type="linear" />
+  <corners android:radius="@dimen/rw_radius" />
+</shape>

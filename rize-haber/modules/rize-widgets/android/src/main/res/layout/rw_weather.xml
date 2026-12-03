@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Hava Durumu widget'ı. Dar (2×2): yer, sıcaklık, durum, en yüksek/düşük.
-  Geniş (4×2): sağda önümüzdeki 4 zaman dilimi. Renkler ve yazı boyutları WeatherWidgetProvider'da verilir;
-  buradaki değerler yalnızca widget seçicideki önizleme içindir.
+  Hava Durumu widget'ı (2×2 ve üstü). Sol üstte konum, sağ üstte durum simgesi; altta büyük sıcaklık,
+  durum ve en yüksek/düşük. Geniş boyutta sağda yarı saydam panelde önümüzdeki 4 zaman dilimi.
+  Alçak boyutlar (2×1, 4×1) için rw_weather_small. Renk ve yazı boyutları WeatherWidgetProvider'da verilir;
+  buradaki değerler widget seçicideki önizleme içindir.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
@@ -18,29 +19,36 @@
       android:src="@drawable/rw_bg"
       android:tint="#1B6B3A" />
 
+  <ImageView
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:importantForAccessibility="no"
+      android:scaleType="fitXY"
+      android:src="@drawable/rw_sheen" />
+
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:gravity="center_vertical"
       android:orientation="horizontal"
       android:padding="@dimen/rw_padding">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:layout_weight="1">
 
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
+          android:layout_gravity="top"
+          android:layout_marginEnd="42dp"
           android:gravity="center_vertical"
           android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/rw_place_icon"
-            android:layout_width="13dp"
-            android:layout_height="13dp"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
             android:layout_marginEnd="4dp"
             android:importantForAccessibility="no"
             android:src="@drawable/rw_ic_location"
@@ -56,87 +64,93 @@
             android:maxLines="1"
             android:text="Rize Merkez"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
       </LinearLayout>
+
+      <ImageView
+          android:id="@+id/rw_icon"
+          android:layout_width="40dp"
+          android:layout_height="40dp"
+          android:layout_gravity="top|end"
+          android:layout_marginTop="-4dp"
+          android:importantForAccessibility="no"
+          android:src="@drawable/rw_ic_rain"
+          android:tint="#FFFFFF" />
 
       <LinearLayout
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
-          android:gravity="center_vertical"
-          android:orientation="horizontal">
+          android:layout_gravity="bottom"
+          android:orientation="vertical">
 
         <TextView
             android:id="@+id/rw_temp"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginStart="-2dp"
             android:fontFamily="sans-serif-light"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="12°"
             android:textColor="#FFFFFF"
-            android:textSize="42sp" />
+            android:textSize="50sp" />
 
-        <ImageView
-            android:id="@+id/rw_icon"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/rw_ic_rain"
-            android:tint="#FFFFFF" />
+        <TextView
+            android:id="@+id/rw_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Hafif yağmur"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/rw_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:lineSpacingExtra="1dp"
+            android:maxLines="2"
+            android:text="↑14°  ↓8°  ·  Yağış %70"
+            android:textColor="#E0FFFFFF"
+            android:textSize="12sp" />
       </LinearLayout>
-
-      <TextView
-          android:id="@+id/rw_label"
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:ellipsize="end"
-          android:fontFamily="sans-serif-medium"
-          android:maxLines="1"
-          android:text="Hafif yağmur"
-          android:textColor="#FFFFFF"
-          android:textSize="14sp" />
-
-      <TextView
-          android:id="@+id/rw_detail"
-          android:layout_width="match_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="2dp"
-          android:ellipsize="end"
-          android:maxLines="2"
-          android:text="14° / 8° · Yağış %70"
-          android:textColor="#D9FFFFFF"
-          android:textSize="12sp" />
-    </LinearLayout>
+    </FrameLayout>
 
     <!-- Geniş boyutta görünür: önümüzdeki saatler. -->
     <LinearLayout
         android:id="@+id/rw_hours"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="14dp"
         android:layout_weight="1.2"
+        android:background="@drawable/rw_glass"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:visibility="gone">
 
       <LinearLayout style="@style/RwHourCell">
         <TextView android:id="@+id/rw_h0_time" style="@style/RwHourTime" android:text="17:00" />
-        <ImageView android:id="@+id/rw_h0_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_cloudy" />
+        <ImageView android:id="@+id/rw_h0_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_rain" />
         <TextView android:id="@+id/rw_h0_temp" style="@style/RwHourTemp" android:text="11°" />
       </LinearLayout>
-
       <LinearLayout style="@style/RwHourCell">
         <TextView android:id="@+id/rw_h1_time" style="@style/RwHourTime" android:text="20:00" />
-        <ImageView android:id="@+id/rw_h1_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_rain" />
+        <ImageView android:id="@+id/rw_h1_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_cloudy" />
         <TextView android:id="@+id/rw_h1_temp" style="@style/RwHourTemp" android:text="10°" />
       </LinearLayout>
-
       <LinearLayout style="@style/RwHourCell">
         <TextView android:id="@+id/rw_h2_time" style="@style/RwHourTime" android:text="23:00" />
-        <ImageView android:id="@+id/rw_h2_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_moon" />
+        <ImageView android:id="@+id/rw_h2_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_partly_night" />
         <TextView android:id="@+id/rw_h2_temp" style="@style/RwHourTemp" android:text="9°" />
       </LinearLayout>
-
       <LinearLayout style="@style/RwHourCell">
         <TextView android:id="@+id/rw_h3_time" style="@style/RwHourTime" android:text="02:00" />
         <ImageView android:id="@+id/rw_h3_icon" style="@style/RwHourIcon" android:src="@drawable/rw_ic_moon" />

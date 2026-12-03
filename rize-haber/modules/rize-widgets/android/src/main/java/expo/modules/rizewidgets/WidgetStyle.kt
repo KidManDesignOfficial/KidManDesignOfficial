@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 /**
  * Widget'ın renklerini ve yazı boyutlarını uygular.
  *
- * - Renkler uygulamanın temasından gelir (vurgu rengi, palet, "Tek renk" düzeni). Tema "Sistem" ise
+ * - Renkler uygulamanın temasından gelir (vurgu rengi, "Tek renk" düzeni). Tema "Sistem" ise
  *   Android 12+ telefonda iki renk birden verilir ve sistem, koyu moda geçildiği an doğru olanı seçer
  *   (`setColorInt`); daha eski sürümlerde widget çizildiği andaki mod kullanılır.
  * - Yazılar `sp` birimindedir, yani telefonun yazı boyutu ayarına uyar; üstüne uygulamadaki
@@ -55,10 +55,38 @@ class WidgetStyle(context: Context, snapshot: Snapshot?) {
     textColor(views, id, role)
   }
 
+  /**
+   * Metin rengi + boyutu; uygulamadaki yazı ölçeği en fazla [maxScale] kadar uygulanır. Dar sütunlara
+   * sığması gereken kısa metinler (saat paneli, takım adları) için: taşıp sözcük ortasından bölünmesinler.
+   */
+  fun textMax(views: RemoteViews, id: Int, sp: Float, maxScale: Float, role: (Palette) -> Int) {
+    views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * minOf(scale, maxScale))
+    textColor(views, id, role)
+  }
+
   /** Yazı ölçeği büyüdükçe dar widget'ta daha az satır sığar. */
   val textScale: Float get() = scale
 
-  companion object {
+  companion object Roles {
+    /**
+     * Vurgunun yumuşak tonu: simge rozetleri ve düğme zeminleri (uygulamadaki seçili satır tonu gibi).
+     * Kart zeminine karıştırılarak hesaplanır; açık/koyu ve tek renk düzeninde kendiliğinden uyar.
+     */
+    fun soft(p: Palette): Int = mix(p.accent, p.bg, if (isLight(p.bg)) 0.85f else 0.78f)
+
+    /** Dolu zemin üzerindeki ikincil metin (ör. %88 opak beyaz). */
+    fun onFillMuted(p: Palette): Int = (p.onFill and 0x00FFFFFF) or (0xE0 shl 24)
+
+    /** Canlı maç etiketi: anlam taşıyan kırmızı; tek renk düzeninde de korunur. */
+    val LIVE: Int = Color.parseColor("#D93636")
+
+    fun mix(a: Int, b: Int, t: Float): Int {
+      fun ch(x: Int, y: Int) = Math.round(x + (y - x) * t)
+      return Color.rgb(ch(Color.red(a), Color.red(b)), ch(Color.green(a), Color.green(b)), ch(Color.blue(a), Color.blue(b)))
+    }
+
+    private fun isLight(c: Int): Boolean = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) > 140
+
     /** Uygulama hiç açılmadıysa: Klasik palet, Çay Yeşili (src/colors.ts ile aynı; test/widgets.test.ts denetler). */
     val DEFAULT_THEME = Theme(
       mode = "system",

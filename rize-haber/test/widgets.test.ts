@@ -197,15 +197,15 @@ test('pickMatch: canlı maç > yeni biten maç (18 sa) > sıradaki maç > son so
 
 test('widgetTheme: açık ve koyu palet geçerli renkler; tek renk düzeni vurguyu korur', () => {
   for (const monochrome of [false, true]) {
-    const t = widgetTheme({ accent: 'deniz', palette: 'klasik', monochrome, mode: 'system' });
+    const t = widgetTheme({ accent: 'deniz', monochrome, mode: 'system' });
     for (const p of [t.light, t.dark]) for (const v of Object.values(p)) assert.match(v, HEX);
     assert.notEqual(t.light.bg, t.dark.bg);
   }
-  assert.equal(widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'light' }).light.accent, '#1B6B3A');
+  assert.equal(widgetTheme({ accent: 'cay', monochrome: false, mode: 'light' }).light.accent, '#1B6B3A');
 });
 
 test('buildSnapshot: eksik kaynaklar null olur, JSON olarak gidip gelir', () => {
-  const theme = widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'dark' });
+  const theme = widgetTheme({ accent: 'cay', monochrome: false, mode: 'dark' });
   const empty = buildSnapshot({ now: NOW, textScale: 1, theme, weather: null, news: null, markets: null, tea: null, match: null });
   assert.equal(empty.v, SNAPSHOT_VERSION);
   assert.equal(empty.weather, null);
@@ -280,9 +280,25 @@ test('Android modülü: uygulama hiç açılmadıysa kullanılan varsayılan ren
     if (/onFill = Color\.WHITE/.test(m[1])) colors.onFill = '#FFFFFF';
     return colors;
   };
-  const theme = widgetTheme({ accent: 'cay', palette: 'klasik', monochrome: false, mode: 'system' });
+  const theme = widgetTheme({ accent: 'cay', monochrome: false, mode: 'system' });
   assert.deepEqual(block('light'), theme.light);
   assert.deepEqual(block('dark'), theme.dark);
+});
+
+test('Android modülü: düzenler ve çizimler yalnızca tanımlı stil, ölçü ve çizimlere başvurur', () => {
+  const res = new URL('android/src/main/res/', MOD);
+  const values = ['values/rw_dimens.xml', 'values/rw_styles.xml', 'values/rw_strings.xml'].map((p) => readFileSync(new URL(p, res), 'utf8')).join('\n');
+  const v31 = readFileSync(new URL('values-v31/rw_dimens.xml', res), 'utf8');
+  for (const dir of ['layout/', 'drawable/']) {
+    for (const f of readdirSync(new URL(dir, res))) {
+      const xml = readFileSync(new URL(dir + f, res), 'utf8');
+      for (const [, kind, name] of xml.matchAll(/@(style|dimen|drawable|string)\/(\w+)/g)) {
+        if (kind === 'drawable') assert.ok(existsSync(new URL(`drawable/${name}.xml`, res)), `${f}: @drawable/${name} yok`);
+        else assert.ok(values.includes(`name="${name}"`), `${f}: @${kind}/${name} tanımlı değil`);
+        if (kind === 'dimen') assert.ok(v31.includes(`name="${name}"`), `${f}: @dimen/${name} Android 12+ için de tanımlı olmalı`);
+      }
+    }
+  }
 });
 
 test('Android modülü: düzenlerde yalnızca RemoteViews destekli görünümler ve kodda kullanılan her kimlik var', () => {
@@ -302,6 +318,9 @@ test('Android modülü: düzenlerde yalnızca RemoteViews destekli görünümler
     for (const [, id] of kt.matchAll(/(?<!android\.)R\.id\.(\w+)/g)) assert.ok(ids.has(id), `${f}: R.id.${id} hiçbir düzende yok`);
     for (const [, d] of kt.matchAll(/R\.drawable\.(\w+)/g)) {
       assert.ok(existsSync(new URL(`android/src/main/res/drawable/${d}.xml`, MOD)), `${f}: R.drawable.${d} yok`);
+    }
+    for (const [, l] of kt.matchAll(/R\.layout\.(\w+)/g)) {
+      assert.ok(existsSync(new URL(`android/src/main/res/layout/${l}.xml`, MOD)), `${f}: R.layout.${l} yok`);
     }
   }
 });

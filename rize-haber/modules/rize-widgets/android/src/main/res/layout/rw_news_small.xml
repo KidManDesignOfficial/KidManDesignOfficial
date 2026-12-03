@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Son Haberler, alçak boyut (4×1): simge rozeti ve en yeni haber. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <ImageView
+      android:id="@+id/rw_bg"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:importantForAccessibility="no"
+      android:scaleType="fitXY"
+      android:src="@drawable/rw_bg" />
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingStart="@dimen/rw_padding"
+      android:paddingTop="8dp"
+      android:paddingEnd="@dimen/rw_padding"
+      android:paddingBottom="8dp">
+
+    <FrameLayout
+        android:id="@+id/rw_header"
+        android:layout_width="36dp"
+        android:layout_height="36dp">
+      <ImageView android:id="@+id/rw_header_chip" style="@style/RwChipBg" />
+      <ImageView
+          android:id="@+id/rw_header_icon"
+          style="@style/RwChipIcon"
+          android:layout_width="19dp"
+          android:layout_height="19dp"
+          android:src="@drawable/rw_ic_news" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/rw_empty"
+        style="@style/RwEmpty"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical|start"
+        android:paddingStart="12dp" />
+
+    <LinearLayout
+        android:id="@+id/rw_n0"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+      <TextView android:id="@+id/rw_n0_title" style="@style/RwNewsTitle" android:text="Karadeniz\'in yaylalarında spor turizmi" />
+      <LinearLayout style="@style/RwNewsMetaRow">
+        <TextView android:id="@+id/rw_n0_source" style="@style/RwNewsSource" android:text="Habertürk" />
+        <TextView android:id="@+id/rw_n0_ago" style="@style/RwNewsAgo" android:text="7 dk önce" />
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

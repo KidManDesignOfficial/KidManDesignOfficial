@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- İç köşe yarıçaplı düğme zemini (Hızlı Erişim); renk kodda verilir. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#FFFFFFFF" />
+  <corners android:radius="@dimen/rw_inner_radius" />
+</shape>

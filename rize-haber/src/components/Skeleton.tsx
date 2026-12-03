@@ -39,7 +39,7 @@ export function Bone({
   glass?: boolean;
 }) {
   const { colors } = useTheme();
-  // Temanın çizgi rengi: Kâğıt, Yayla Sisi gibi paletlerde de zeminle uyumlu kalır.
+  // Temanın çizgi rengi: açık ve koyu görünümde zeminle uyumlu kalır.
   const color = glass ? 'rgba(255,255,255,0.14)' : colors.border;
   return <View style={[{ width, height, borderRadius: radius, backgroundColor: color }, style]} />;
 }
