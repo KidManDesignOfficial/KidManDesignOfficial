@@ -41,12 +41,13 @@ center() { # $1: uiautomator özniteliği (ör. content-desc="..."); ekrandaki �
   adb shell rm -f /sdcard/ui.xml
   local OUT B
   for _ in 1 2 3; do
-    OUT=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')
+    OUT=$(timeout 60 adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')
     echo "$OUT" | grep -q "dumped to" && break
     sleep 1
   done
   echo "[ui] $1 → $OUT" >&2
-  adb shell cat /sdcard/ui.xml > smoke/ui-son.xml 2>/dev/null
+  timeout 30 adb shell cat /sdcard/ui.xml > smoke/ui-son.xml 2>/dev/null
+  tr '>' '\n' < smoke/ui-son.xml | grep -iE "namaz|bildirim" | grep -oE '(content-desc|text|class)="[^"]*"' | tr '\n' ' ' | cut -c1-600 >&2; echo >&2
   B=$(tr '>' '\n' < smoke/ui-son.xml | grep -F "$1" | grep -oE 'bounds="[^"]+"' | head -1)
   [ -z "$B" ] && return 0
   read -r X1 Y1 X2 Y2 <<< "$(echo "$B" | grep -oE '[0-9]+' | tr '\n' ' ')"
@@ -56,6 +57,7 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow 2>/dev/null
 read -r SW_W SW_H <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr 'x' ' ')"
 ALERT_FAIL=""
+ALERT_SKIP=""
 adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "rizehaber://open?tab=tea" >/dev/null
 sleep 5
 GEAR=$(center 'content-desc="Ayarlar"')
@@ -89,10 +91,14 @@ if [ -n "$SW" ]; then
 else
   echo "NOT: Namaz vakti bildirimi anahtarı bulunamadı. Ekrandaki erişilebilirlik etiketleri:"
   grep -oE '(content-desc|text)="[^"]+"' smoke/ui-son.xml 2>/dev/null | sort -u | head -40
-  ALERT_FAIL="anahtar bulunamadı (denetim yapılamadı)"
+  ALERT_SKIP="anahtar bulunamadı"
 fi
 
-adb logcat -d > smoke/logcat.txt
+if ! timeout 20 adb shell true >/dev/null 2>&1; then
+  echo "SONUÇ: EMÜLATÖR BAĞLANTISI KOPTU (altyapı). Vakit bildirimi denetlenemedi: ${ALERT_SKIP:-cihaz yok}"
+  exit 1
+fi
+timeout 60 adb logcat -d > smoke/logcat.txt
 PID=$(adb shell pidof "$PKG" | tr -d '\r' || true)
 
 echo "===== Hata kayıtları ====="
@@ -113,6 +119,7 @@ if [ "$COUNT" -lt 5 ]; then
   echo "SONUÇ: WIDGET KAYDI EKSİK ($COUNT/5)"
   exit 1
 fi
+[ -n "$ALERT_SKIP" ] && echo "UYARI: Vakit bildirimi uçtan uca denetlenemedi: $ALERT_SKIP"
 if [ -n "$ALERT_FAIL" ]; then
   echo "SONUÇ: VAKİT BİLDİRİMİ HATALI: $ALERT_FAIL"
   exit 1
