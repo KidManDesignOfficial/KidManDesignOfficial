@@ -2,17 +2,18 @@
  * Ayarlar → Arka planlar: her sekme için sahne seçimi.
  * Solda seçili sahnenin küçük telefon önizlemesi (gerçek sahne, ölçeklenmiş ve durağan), sağda seçenekler.
  */
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { BACKDROPS, BACKDROP_TABS, DEFAULT_BACKDROPS, backdropFor, type Backdrop, type BackdropTab, type WeatherStyle } from '../backdrops';
 import { tapFeedback } from '../haptics';
 import { sceneTint, useTheme } from '../theme';
+import { clockPhase } from '../prayerScene';
 import { sceneFor, skyChrome } from '../weatherScene';
 import { Icon, type IconName } from './Icon';
 import { useRizeSky } from './RizeScene';
-import { EconomyBackdrop, NewsBackdrop, RizesporBackdrop, TeaBackdrop, useTabChrome, useToneChrome } from './TabBackdrop';
+import { EconomyBackdrop, NewsBackdrop, PrayerBackdrop, RizesporBackdrop, TeaBackdrop, useTabChrome, useToneChrome } from './TabBackdrop';
 import WeatherScene from './WeatherScene';
 
 const PREVIEW_W = 92;
@@ -151,7 +152,9 @@ const Preview = memo(function Preview({ tab }: { tab: BackdropTab }) {
   const { width, height } = useWindowDimensions();
   const { colors, settings } = useTheme();
   const sky = useRizeSky();
-  const chrome = useTabChrome(tab === 'weather' ? 'news' : tab, sky);
+  // İmsakiye'nin özgün sahnesi önizlemede saate göre kaba vakit göğüyle gösterilir.
+  const [phase] = useState(() => clockPhase(Date.now()));
+  const chrome = useTabChrome(tab === 'weather' ? 'news' : tab, sky, phase);
   const weatherFrame = useToneChrome(skyChrome(SAMPLE_WEATHER));
   const frame = tab === 'weather' ? weatherFrame : chrome;
   const s = PREVIEW_W / width;
@@ -165,6 +168,8 @@ const Preview = memo(function Preview({ tab }: { tab: BackdropTab }) {
       <TeaBackdrop active={false} />
     ) : tab === 'economy' ? (
       <EconomyBackdrop active={false} />
+    ) : tab === 'prayer' ? (
+      <PrayerBackdrop active={false} phase={phase} />
     ) : (
       <WeatherScene scene={SAMPLE_WEATHER} active={false} variant={settings.backdrops.weather as WeatherStyle} />
     );

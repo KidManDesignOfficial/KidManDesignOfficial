@@ -13,11 +13,12 @@ import { DEFAULT_BACKDROPS, sanitizeBackdrops, type BackdropChoice } from './bac
 import { WEATHER_LOCATIONS } from './config';
 import { setHapticsEnabled } from './haptics';
 import { placeById } from './places';
+import { DEFAULT_PRAYER_DISTRICT, PRAYER_DISTRICTS } from './prayer';
 import { loadSettings, saveSettings } from './storage';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 /** Alt sekme çubuğundaki sekmeler (açılış ekranı seçimi için). */
-export type TabId = 'news' | 'rizespor' | 'tea' | 'economy' | 'weather' | 'rize';
+export type TabId = 'news' | 'rizespor' | 'tea' | 'economy' | 'weather' | 'prayer' | 'rize';
 /**
  * Keşfet sekmesi şimdilik kapalı: sekme çubuğunda, açılış sekmesi seçiminde ve tanıtımda görünmez.
  * Kodu duruyor; geri açmak için `true` yapın ve app.json → android.blockedPermissions listesinden
@@ -25,7 +26,7 @@ export type TabId = 'news' | 'rizespor' | 'tea' | 'economy' | 'weather' | 'rize'
  * bilerek engellenir: mağaza sürümü kullanmadığı bir konum iznini istemesin (test/store.test.ts denetler).
  */
 export const DISCOVER_ENABLED = false;
-export const TAB_IDS: TabId[] = (['news', 'rizespor', 'tea', 'economy', 'weather', 'rize'] as TabId[]).filter(
+export const TAB_IDS: TabId[] = (['news', 'rizespor', 'tea', 'economy', 'weather', 'prayer', 'rize'] as TabId[]).filter(
   (id) => DISCOVER_ENABLED || id !== 'rize',
 );
 export { ACCENTS, TEXT_SCALES, sceneTint, tint };
@@ -55,6 +56,8 @@ export type Settings = {
   startTab: TabId;
   /** Her sekmenin arka plan sahnesi (Ayarlar → Arka planlar). */
   backdrops: BackdropChoice;
+  /** İmsakiye'de seçili yer (Diyanet ilçe kimliği). */
+  prayerDistrictId: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rainSound: false,
   startTab: 'news',
   backdrops: DEFAULT_BACKDROPS,
+  prayerDistrictId: DEFAULT_PRAYER_DISTRICT,
 };
 
 /**
@@ -93,6 +97,7 @@ export function sanitizeSettings(stored: Partial<Settings> | null | undefined): 
     rainSound: bool(s.rainSound, false),
     startTab: TAB_IDS.includes(s.startTab) ? s.startTab : DEFAULT_SETTINGS.startTab,
     backdrops: sanitizeBackdrops(s.backdrops),
+    prayerDistrictId: PRAYER_DISTRICTS.some((d) => d.id === s.prayerDistrictId) ? s.prayerDistrictId : DEFAULT_PRAYER_DISTRICT,
   };
 }
 

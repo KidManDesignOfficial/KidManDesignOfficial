@@ -1,9 +1,9 @@
 # Rize Haber – Gizlilik Politikası
 
-**Yürürlük tarihi:** 1 Aralık 2026
+**Yürürlük tarihi:** 3 Aralık 2026
 
-Rize Haber, Rize’nin haberlerini, hava durumunu, yaş çay alım fiyatını, döviz ve altın fiyatlarını ve
-Çaykur Rizespor maç bilgilerini sunan bağımsız bir mobil uygulamadır. Bu metin, uygulamanın hangi verileri
+Rize Haber, Rize’nin haberlerini, hava durumunu, yaş çay alım fiyatını, döviz ve altın fiyatlarını,
+Çaykur Rizespor maç bilgilerini ve namaz vakitlerini sunan bağımsız bir mobil uygulamadır. Bu metin, uygulamanın hangi verileri
 nasıl kullandığını açıklar.
 
 ## Özet
@@ -19,10 +19,10 @@ nasıl kullandığını açıklar.
 
 Aşağıdakiler yalnızca telefonunuzun uygulama depolamasında tutulur, hiçbir sunucuya gönderilmez:
 
-- Görünüm ayarları (açık/koyu görünüm, renk, renk düzeni, sekme arka planları, yazı boyutu, açılış sekmesi) ve varsayılan hava durumu konumu
+- Görünüm ayarları (açık/koyu görünüm, renk, renk düzeni, sekme arka planları, yazı boyutu, açılış sekmesi), varsayılan hava durumu konumu ve namaz vakitleri için seçtiğiniz ilçe
 - Kaydettiğiniz haberler
 - Bildirim tercihleriniz
-- Çevrimdışı kullanım için son indirilen haber, hava durumu, çay fiyatı, döviz/altın ve Rizespor verileri
+- Çevrimdışı kullanım için son indirilen haber, hava durumu, çay fiyatı, döviz/altın, Rizespor ve namaz vakti verileri
 - Ana ekran widget’larında gösterilen son veriler (haber başlıkları, hava, kurlar, maç bilgisi ve görünüm
   renkleri). Bunlar yalnızca sizin eklediğiniz widget’larda, telefonunuzun ana ekranında görünür; ana
   ekranınızı gören herkesin de görebileceğini unutmayın. Widget’ı kaldırmak için ana ekranda üzerine basılı tutun.
@@ -43,6 +43,7 @@ gibi standart bağlantı bilgilerini kendi politikasına göre kaydedebilir.
 | GitHub (`raw.githubusercontent.com`) | Güncel yaş çay alım fiyatı dosyası |
 | Türkiye Cumhuriyet Merkez Bankası (`www.tcmb.gov.tr`) | Döviz kurları |
 | gold-api.com (`api.gold-api.com`) | Ons altın fiyatı (gram altın telefonda hesaplanır) |
+| Ezan Vakti API’leri (`ezanvakti.imsakiyem.com`, yedek olarak `ezanvakti.emushaf.net`) | Diyanet İşleri Başkanlığı’nın yayımladığı namaz vakitleri; istekte yalnızca seçtiğiniz ilçenin Diyanet kodu gönderilir |
 
 Bir habere veya kaynağa dokunduğunuzda ilgili sayfa telefonunuzun tarayıcısında açılır; o sayfaların gizlilik uygulamaları kendi sahiplerinin sorumluluğundadır.
 
@@ -70,7 +71,7 @@ Uygulama çocuklara yönelik değildir ve hiçbir yaş grubundan bilerek kişise
 
 ## Bağımsızlık beyanı
 
-Rize Haber; herhangi bir kamu kurumu, Çaykur Rizespor, ÇAYKUR veya haber kaynaklarıyla bağlantılı
+Rize Haber; herhangi bir kamu kurumu (Diyanet İşleri Başkanlığı dahil), Çaykur Rizespor, ÇAYKUR veya haber kaynaklarıyla bağlantılı
 değildir. Gösterilen resmî bilgiler ilgili kurumların yayımladığı kaynaklardan derlenir ve kaynak
 bağlantılarıyla sunulur.
 

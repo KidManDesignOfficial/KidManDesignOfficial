@@ -12,9 +12,10 @@
  * Kural: Sekmelerdeki yazılar beyaz ve kartlar camdır. Bu yüzden tüm gökyüzü renkleri ve çerçeve
  * renkleri (üst başlık, alt sekme çubuğu) beyaz yazının okunacağı kadar koyudur (bkz. test/backdrops.test.ts).
  */
+import { PRAYER_SKY } from './prayerScene.ts';
 import { darken, type SkyChrome } from './weatherScene.ts';
 
-export type BackdropTab = 'news' | 'rizespor' | 'tea' | 'economy' | 'weather';
+export type BackdropTab = 'news' | 'rizespor' | 'tea' | 'economy' | 'weather' | 'prayer';
 
 /** Konumlar ve boyutlar ekranın genişliğine (x, w) ya da yüksekliğine (y, top, bottom) oranla verilir. */
 export type Effect =
@@ -51,7 +52,11 @@ export type Effect =
   /** İnce çizgilerden ağ ve üzerinde akan ışık. */
   | { type: 'grid'; color: string; pulse: string; gap: number }
   /** Pencereleri yanıp sönen şehir silueti. */
-  | { type: 'skyline'; color: string; base: number; window: string };
+  | { type: 'skyline'; color: string; base: number; window: string }
+  /** Kubbeli, iki minareli cami silueti. `size` = ana kubbe çapı (ekran genişliğine oranla); `window` verilirse pencereler yanar. */
+  | { type: 'mosque'; x: number; base: number; size: number; color: string; window?: string }
+  /** Hâleli hilal. `size` piksel; `rgb` "r,g,b" hâle rengi. */
+  | { type: 'crescent'; x: number; y: number; size: number; color: string; rgb: string };
 
 export type BackdropScene = {
   /** Gökyüzü geçişi: üst → alt. Üst başlık ilk rengi alır. */
@@ -375,12 +380,72 @@ const WEATHER: Backdrop[] = [
   },
 ];
 
+const PRAYER: Backdrop[] = [
+  {
+    id: 'vakit',
+    name: 'Vakit göğü',
+    hint: 'Gökyüzü vakte göre: seher, gündüz, ikindi, akşam ve gece',
+    icon: 'time-outline',
+    swatch: ['#0E2E57', '#7A3446'],
+  },
+  {
+    id: 'hilal',
+    name: 'Hilal gecesi',
+    hint: 'Yıldızlı gökte hilal, ışıkları yanan cami ve Karadeniz',
+    icon: 'moon-outline',
+    swatch: ['#050B1E', '#14284A'],
+    scene: {
+      sky: ['#02060F', '#081430', '#122A4A'],
+      stops: [0, 0.42, 0.66],
+      chrome: { header: '#02060F', footer: '#050A14' },
+      veil: 0.3,
+      effects: [
+        { type: 'stars', count: 70, bottom: 0.5 },
+        { type: 'band', colors: ['rgba(150,170,255,0)', 'rgba(170,180,255,0.14)', 'rgba(255,230,200,0.08)', 'rgba(150,170,255,0)'], y: 0.2, height: 0.14, angle: -16 },
+        { type: 'crescent', x: 0.24, y: 0.17, size: 64, color: '#F6EDC9', rgb: '235,228,200' },
+        { type: 'ridge', color: '#17284A', base: 0.5, snow: true, peaks: [[0.1, 0.1, 0.5], [0.42, 0.16, 0.6], [0.8, 0.12, 0.55]] },
+        { type: 'sea', top: 0.5, bottom: 1, colors: ['#0D2038', '#050C18'] },
+        { type: 'mosque', x: 0.7, base: 0.62, size: 0.12, color: '#060B16', window: '#F5C86A' },
+        { type: 'ridge', color: '#060B16', base: 0.62, fill: true, peaks: [[0.2, 0.02, 0.7], [0.62, 0.015, 0.6], [0.95, 0.025, 0.5]] },
+      ],
+    },
+  },
+  {
+    id: 'seher',
+    name: 'Seher vakti',
+    hint: 'Şafak sökmeden önce: sabah yıldızı ve sahur ışıkları',
+    icon: 'star-outline',
+    swatch: ['#0B1030', '#4A3B66'],
+    scene: PRAYER_SKY.seher,
+  },
+  {
+    id: 'kandil',
+    name: 'Kandil ışıkları',
+    hint: 'Lacivert zeminde ağır ağır süzülen altın ışıklar',
+    icon: 'sparkles-outline',
+    swatch: ['#0A0F24', '#3A2E14'],
+    scene: {
+      sky: ['#060A1A', '#0E1430', '#1A1830', '#0A0A16'],
+      stops: [0, 0.35, 0.75, 1],
+      chrome: { header: '#060A1A', footer: '#0A0A16' },
+      veil: 0.25,
+      effects: [
+        { type: 'glow', x: 0.5, y: 0.96, size: 440, rgb: '245,190,100' },
+        { type: 'bokeh', count: 12, colors: ['rgba(245,200,106,0.14)', 'rgba(255,170,90,0.10)'], size: [60, 150], top: 0.05, bottom: 0.95, mode: 'float' },
+        { type: 'motes', count: 26, color: '#F5C86A', size: 2.5, top: 0.1, bottom: 1, glow: true },
+      ],
+    },
+  },
+  sade(['#0B1430', '#0A1220'], '#0A1220'),
+];
+
 export const BACKDROPS: Record<BackdropTab, readonly Backdrop[]> = {
   news: NEWS,
   rizespor: RIZESPOR,
   tea: TEA,
   economy: ECONOMY,
   weather: WEATHER,
+  prayer: PRAYER,
 };
 
 /** Ayarlar'da gösterilme sırası ve sekme adları. */
@@ -390,6 +455,7 @@ export const BACKDROP_TABS: readonly { id: BackdropTab; label: string; icon: str
   { id: 'tea', label: 'Çay', icon: 'leaf-outline' },
   { id: 'economy', label: 'Ekonomi', icon: 'trending-up-outline' },
   { id: 'weather', label: 'Hava', icon: 'partly-sunny-outline' },
+  { id: 'prayer', label: 'İmsakiye', icon: 'moon-outline' },
 ];
 
 export type BackdropChoice = Record<BackdropTab, string>;
@@ -401,6 +467,7 @@ export const DEFAULT_BACKDROPS: BackdropChoice = {
   tea: TEA[0].id,
   economy: ECONOMY[0].id,
   weather: WEATHER[0].id,
+  prayer: PRAYER[0].id,
 };
 
 /** Seçili arka plan; bilinmeyen kimlik (eski sürüm, bozuk kayıt) özgün sahneye düşer. */

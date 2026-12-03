@@ -1,0 +1,147 @@
+{
+ "success": true,
+ "code": 200,
+ "message": "Namaz vakitleri başarıyla getirildi.",
+ "data": [
+  {
+   "_id": "69590f3cd76132ea03184bb4",
+   "date": "2026-12-02T00:00:00.000Z",
+   "district_id": {
+    "_id": "9799",
+    "name": "RİZE",
+    "name_en": "RIZE",
+    "url": "/tr-TR/9799/rize-icin-namaz-vakti",
+    "state_id": {
+     "_id": "564",
+     "name": "RİZE",
+     "name_en": "RİZE",
+     "country_id": "2"
+    },
+    "country_id": {
+     "_id": "2",
+     "name": "TÜRKİYE",
+     "name_en": "TÜRKİYE"
+    },
+    "createdAt": "2025-03-14T01:01:06.371Z",
+    "updatedAt": "2026-10-25T17:48:11.792Z",
+    "updated_at": "2026-10-25T17:48:11.792Z"
+   },
+   "created_at": "2026-01-03T12:44:44.745Z",
+   "hijri_date": {
+    "day": 23,
+    "month": 6,
+    "month_name": "Cemaziyelahir",
+    "month_name_en": "Jumada al-Thani",
+    "year": 1448,
+    "full_date": "23 Cemaziyelahir 1448"
+   },
+   "meta": {
+    "source": "Diyanet İşleri Başkanlığı"
+   },
+   "times": {
+    "imsak": "05:46",
+    "gunes": "07:17",
+    "ogle": "12:12",
+    "ikindi": "14:36",
+    "aksam": "16:57",
+    "yatsi": "18:23"
+   },
+   "updated_at": "2026-01-03T12:44:44.745Z"
+  },
+  {
+   "_id": "69590f3cd76132ea03184bb5",
+   "date": "2026-12-03T00:00:00.000Z",
+   "district_id": {
+    "_id": "9799",
+    "name": "RİZE",
+    "name_en": "RIZE",
+    "url": "/tr-TR/9799/rize-icin-namaz-vakti",
+    "state_id": {
+     "_id": "564",
+     "name": "RİZE",
+     "name_en": "RİZE",
+     "country_id": "2"
+    },
+    "country_id": {
+     "_id": "2",
+     "name": "TÜRKİYE",
+     "name_en": "TÜRKİYE"
+    },
+    "createdAt": "2025-03-14T01:01:06.371Z",
+    "updatedAt": "2026-10-25T17:48:11.792Z",
+    "updated_at": "2026-10-25T17:48:11.792Z"
+   },
+   "created_at": "2026-01-03T12:44:44.745Z",
+   "hijri_date": {
+    "day": 24,
+    "month": 6,
+    "month_name": "Cemaziyelahir",
+    "month_name_en": "Jumada al-Thani",
+    "year": 1448,
+    "full_date": "24 Cemaziyelahir 1448"
+   },
+   "meta": {
+    "source": "Diyanet İşleri Başkanlığı"
+   },
+   "times": {
+    "imsak": "05:47",
+    "gunes": "07:18",
+    "ogle": "12:13",
+    "ikindi": "14:36",
+    "aksam": "16:57",
+    "yatsi": "18:23"
+   },
+   "updated_at": "2026-01-03T12:44:44.745Z"
+  },
+  {
+   "_id": "69590f3cd76132ea03184bb6",
+   "date": "2026-12-04T00:00:00.000Z",
+   "district_id": {
+    "_id": "9799",
+    "name": "RİZE",
+    "name_en": "RIZE",
+    "url": "/tr-TR/9799/rize-icin-namaz-vakti",
+    "state_id": {
+     "_id": "564",
+     "name": "RİZE",
+     "name_en": "RİZE",
+     "country_id": "2"
+    },
+    "country_id": {
+     "_id": "2",
+     "name": "TÜRKİYE",
+     "name_en": "TÜRKİYE"
+    },
+    "createdAt": "2025-03-14T01:01:06.371Z",
+    "updatedAt": "2026-10-25T17:48:11.792Z",
+    "updated_at": "2026-10-25T17:48:11.792Z"
+   },
+   "created_at": "2026-01-03T12:44:44.745Z",
+   "hijri_date": {
+    "day": 25,
+    "month": 6,
+    "month_name": "Cemaziyelahir",
+    "month_name_en": "Jumada al-Thani",
+    "year": 1448,
+    "full_date": "25 Cemaziyelahir 1448"
+   },
+   "meta": {
+    "source": "Diyanet İşleri Başkanlığı"
+   },
+   "times": {
+    "imsak": "05:48",
+    "gunes": "07:19",
+    "ogle": "12:13",
+    "ikindi": "14:35",
+    "aksam": "16:57",
+    "yatsi": "18:23"
+   },
+   "updated_at": "2026-01-03T12:44:44.745Z"
+  }
+ ],
+ "meta": {
+  "totalCount": 3
+ },
+ "requestId": "8e1defbc-b61c-4106-a0bd-07235fb1c175",
+ "timestamp": 1796327083677
+}

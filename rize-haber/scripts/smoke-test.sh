@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # APK'yı emülatöre kurar, açar ve 25 sn sonra hâlâ çalışıyor mu bakar; widget bağlantısını ve
-# ana ekran widget'larının sistemde kayıtlı olduğunu denetler.
-# Çökme kaydını (logcat) ve ekran görüntüsünü smoke/ klasörüne yazar.
+# ana ekran widget'larının sistemde kayıtlı olduğunu denetler. Tanıtımı geçip İmsakiye sekmesini açar.
+# Çökme kaydını (logcat) ve ekran görüntülerini smoke/ klasörüne yazar.
 set -u
 PKG=com.kidmandesign.rizehaber
 APK=$(ls apk/*.apk | head -1)
@@ -16,8 +16,24 @@ sleep 25
 adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "rizehaber://open?tab=weather" >/dev/null
 sleep 5
 
-adb logcat -d > smoke/logcat.txt
 adb shell screencap -p /sdcard/ekran.png && adb pull /sdcard/ekran.png smoke/ekran.png
+
+# İlk kurulumda tanıtım ekranı sekmeleri örter: "Tanıtımı geç" düğmesine dokunup İmsakiye sekmesini
+# bağlantıyla aç (sekme ilk kez çizilir; vakitler gömülü veriden gelir). Düğme bulunamazsa yalnızca not düşülür.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+SKIP=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep 'content-desc="Tanıtımı geç"' | grep -oE 'bounds="[^"]+"' | head -1)
+if [ -n "$SKIP" ]; then
+  read -r X1 Y1 X2 Y2 <<< "$(echo "$SKIP" | grep -oE '[0-9]+' | tr '\n' ' ')"
+  adb shell input tap $(( (X1 + X2) / 2 )) $(( (Y1 + Y2) / 2 ))
+  sleep 3
+else
+  echo "NOT: tanıtım düğmesi bulunamadı (tanıtım zaten geçilmiş olabilir)"
+fi
+adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "rizehaber://open?tab=prayer" >/dev/null
+sleep 6
+adb shell screencap -p /sdcard/imsakiye.png && adb pull /sdcard/imsakiye.png smoke/ekran-imsakiye.png
+
+adb logcat -d > smoke/logcat.txt
 PID=$(adb shell pidof "$PKG" | tr -d '\r' || true)
 
 echo "===== Hata kayıtları ====="

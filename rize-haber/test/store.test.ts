@@ -50,7 +50,7 @@ test('gizlilik politikası uygulamanın bağlandığı her veri servisini listel
       .map((e) => (e.isDirectory() ? src(`${dir}${e.name}/`) : /\.tsx?$/.test(e.name) ? read(`${dir}${e.name}`) : ''))
       .join('\n');
   const code = src('src/');
-  for (const host of ['news.google.com', 'api.open-meteo.com', 'site.web.api.espn.com', 'raw.githubusercontent.com', 'www.tcmb.gov.tr', 'api.gold-api.com']) {
+  for (const host of ['news.google.com', 'api.open-meteo.com', 'site.web.api.espn.com', 'raw.githubusercontent.com', 'www.tcmb.gov.tr', 'api.gold-api.com', 'ezanvakti.imsakiyem.com', 'ezanvakti.emushaf.net']) {
     assert.ok(code.includes(`https://${host}`), `${host} kodda kullanılıyor`);
     assert.ok(privacy.includes(host), `GIZLILIK.md ${host} servisini listeler`);
   }

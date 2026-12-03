@@ -1,9 +1,8 @@
 <tr-TR>
-Rize Haber 1.20.0 🍃
-• Widget’lar yenilendi: daha net yazılar, simge rozetleri ve her boyuta uyan, boşluk bırakmayan düzen
-• Rizespor widget’ı skor tabelası görünümünde; canlı maçta kırmızı CANLI etiketi
-• Hava widget’ında önümüzdeki saatler yarı saydam panelde
-• Ayarlar sadeleşti: tema seçimi kaldırıldı
-• Daha akıcı: yenilemede donma ve sekme geçişinde takılma giderildi
-• Widget’lar: Hava Durumu, Son Haberler, Döviz-Altın-Çay, Çaykur Rizespor ve Hızlı Erişim
+Rize Haber 1.21.0 🌙
+• Yeni İmsakiye sekmesi: Diyanet’in resmî namaz vakitleri, 9 ilçe için ayrı ayrı
+• Sıradaki vakte saniye saniye geri sayım, hicri tarih ve aylık imsakiye
+• Ramazan’da sahur ve iftar sayacı, Ramazan imsakiyesi ve bayram günleri
+• İnternet yokken de çalışır: bir yıllık vakitler uygulamanın içinde
+• Vakte göre değişen gökyüzü sahnesi; Ayarlar → Arka planlar’da 5 seçenek
 </tr-TR>

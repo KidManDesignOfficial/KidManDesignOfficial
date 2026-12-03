@@ -19,9 +19,11 @@ import { useRizeSky } from './src/components/RizeScene';
 import { useTabChrome } from './src/components/TabBackdrop';
 import { MARKET } from './src/economyScene';
 import { TEA_GLASS } from './src/teaScene';
+import { PRAYER_GLASS, clockPhase, type SkyPhase } from './src/prayerScene';
 import DiscoverScreenBase from './src/screens/DiscoverScreen';
 import EconomyScreenBase from './src/screens/EconomyScreen';
 import NewsScreenBase from './src/screens/NewsScreen';
+import PrayerScreenBase from './src/screens/PrayerScreen';
 import Onboarding, { hasOnboarded } from './src/screens/Onboarding';
 import RizesporScreenBase from './src/screens/RizesporScreen';
 import SavedScreenBase from './src/screens/SavedScreen';
@@ -53,6 +55,7 @@ const TeaScreen = memo(TeaScreenBase);
 const EconomyScreen = memo(EconomyScreenBase);
 const WeatherScreen = memo(WeatherScreenBase);
 const DiscoverScreen = memo(DiscoverScreenBase);
+const PrayerScreen = memo(PrayerScreenBase);
 const SettingsScreen = memo(SettingsScreenBase);
 
 type TabDef = { id: Tab; label: string; icon: IconName; iconActive: IconName; title: string };
@@ -63,6 +66,7 @@ const TABS = ([
   { id: 'tea', label: 'Çay', icon: 'leaf-outline', iconActive: 'leaf', title: 'Çay Fiyatları' },
   { id: 'economy', label: 'Ekonomi', icon: 'trending-up-outline', iconActive: 'trending-up', title: 'Ekonomi' },
   { id: 'weather', label: 'Hava', icon: 'partly-sunny-outline', iconActive: 'partly-sunny', title: 'Hava Durumu' },
+  { id: 'prayer', label: 'İmsakiye', icon: 'moon-outline', iconActive: 'moon', title: 'Namaz Vakitleri' },
   { id: 'rize', label: 'Keşfet', icon: 'compass-outline', iconActive: 'compass', title: 'Rize’yi Keşfet' },
 ] as TabDef[]).filter((t) => DISCOVER_ENABLED || t.id !== 'rize');
 
@@ -105,6 +109,8 @@ function Main() {
   const [showSaved, setShowSaved] = useState(false);
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
   const [weatherChrome, setWeatherChrome] = useState<SkyChrome | null>(null);
+  // İmsakiye'de içinde bulunulan vaktin göğü (ekran bildirir; ilk karede saate göre tahmin).
+  const [prayerPhase, setPrayerPhase] = useState<SkyPhase>(() => clockPhase(Date.now()));
   // Her sekme ilk açıldığında yüklenir: açılış hızlanır, gereksiz ağ isteği ve pil harcanmaz.
   // Bir kez açılan ekran bağlı kalır (veri ve kaydırma konumu korunur).
   const [visited, setVisited] = useState<Set<Tab | 'settings'>>(() => new Set(['news', startTab]));
@@ -165,6 +171,7 @@ function Main() {
   // Haberler sekmesi: günün saatine göre Rize manzarası (gündüz / akşam üstü / gece).
   const rizeSky = useRizeSky();
   const weatherVisible = tab === 'weather' && !showSettings;
+  const prayerVisible = tab === 'prayer' && !showSettings;
   // Hava sekmesinde başlık ve sekme çubuğu gökyüzünün rengini alır; sahneyle kesintisiz birleşir.
   // Rizespor sekmesinde de aynısı: başlık gece göğüne, sekme çubuğu stadyumun çimine karışır.
   // Haberler, Çay ve Ekonomi sekmelerinde de başlık ve sekme çubuğu kendi sahnelerinin renklerini alır.
@@ -173,6 +180,7 @@ function Main() {
   const clubChrome = useTabChrome('rizespor');
   const teaChrome = useTabChrome('tea');
   const economyChrome = useTabChrome('economy');
+  const prayerChrome = useTabChrome('prayer', undefined, prayerPhase);
   const skyChrome = weatherVisible
     ? weatherChrome
     : club
@@ -183,7 +191,9 @@ function Main() {
           ? teaChrome
           : economyVisible
             ? economyChrome
-            : null;
+            : prayerVisible
+              ? prayerChrome
+              : null;
   const sky = skyChrome?.header ?? null;
   const styles = useMemo(
     () =>
@@ -232,12 +242,14 @@ function Main() {
           ? tint(colors, MARKET.gold)
           : teaVisible
             ? tint(colors, TEA_GLASS.accent)
-            : skyChrome
+            : prayerVisible
+              ? tint(colors, PRAYER_GLASS.accent)
+              : skyChrome
               ? '#FFFFFF'
               : id === 'rizespor'
                 ? tint(colors, CLUB_COLORS.green)
                 : colors.primary,
-    [club, economyVisible, teaVisible, skyChrome, colors],
+    [club, economyVisible, teaVisible, prayerVisible, skyChrome, colors],
   );
 
   const title = showSettings ? 'Ayarlar' : tab === 'news' && showSaved ? 'Kaydedilenler' : activeTab.title;
@@ -316,6 +328,11 @@ function Main() {
           {mounted('weather') ? (
             <FadeInView visible={weatherVisible} style={styles.screen}>
               <WeatherScreen active={weatherVisible} onSkyColors={setWeatherChrome} />
+            </FadeInView>
+          ) : null}
+          {mounted('prayer') ? (
+            <FadeInView visible={prayerVisible} style={styles.screen}>
+              <PrayerScreen active={prayerVisible} onPhase={setPrayerPhase} />
             </FadeInView>
           ) : null}
           {DISCOVER_ENABLED && mounted('rize') ? (

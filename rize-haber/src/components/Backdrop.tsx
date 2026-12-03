@@ -2,7 +2,8 @@
  * Seçilebilir sekme arka planlarını çizer (tanımlar: src/backdrops.ts).
  *
  * Sahne, sıradan katmanlardan (`effects`) oluşur: ışık, yıldız, dağ silueti, sis, yağmur, şimşek,
- * deniz, çay tepeleri, ışık lekeleri, konfeti, zerre, yaprak, buğu, şerit, ağ ve şehir silueti.
+ * deniz, çay tepeleri, ışık lekeleri, konfeti, zerre, yaprak, buğu, şerit, ağ, şehir silueti, cami silueti
+ * ve hilal.
  * En üste her zaman okunurluk karartması ve alt sekme çubuğuna erime eklenir.
  *
  * Performans: her katman tek bir döngü saati kullanır; tüm animasyonlar yerel sürücüde opaklık /
@@ -101,6 +102,10 @@ export function Layer({ effect: e, box, salt = 0 }: { effect: Effect; box: Box; 
       return <Grid e={e} box={box} salt={salt} />;
     case 'skyline':
       return <Skyline e={e} box={box} salt={salt} />;
+    case 'mosque':
+      return <Mosque e={e} box={box} />;
+    case 'crescent':
+      return <Crescent e={e} box={box} />;
   }
 }
 
@@ -763,6 +768,111 @@ function Skyline({ e, box, salt }: { e: Of<'skyline'>; box: Box; salt: number })
       ))}
       <View style={[styles.abs, { left: 0, right: 0, top: base - 1, bottom: 0, backgroundColor: e.color }]} />
     </>
+  );
+}
+
+// ——— Cami silueti ———
+
+/**
+ * Ana kubbe, iki yarım kubbe, kasnak, alem ve iki minare (şerefe ve külah). Ölçüler kubbe çapına (D)
+ * oranlıdır; `window` verilirse gövdedeki kemerli pencereler ve minare pencereleri yanar.
+ * Durağandır: hareket yok, pil harcamaz.
+ */
+function Mosque({ e, box }: { e: Of<'mosque'>; box: Box }) {
+  const D = e.size * box.width;
+  const cx = e.x * box.width;
+  const by = e.base * box.height;
+  const c = e.color;
+  const bodyW = 2.3 * D;
+  const bodyH = 0.5 * D;
+  const drumH = 0.16 * D;
+  const domeTop = by - bodyH - drumH - D / 2;
+  const half = 0.62 * D;
+  const minaretH = 2.05 * D;
+  const shaftW = Math.max(3, 0.14 * D);
+  const cap = 0.42 * D;
+  const windows = e.window ? [-2, -1, 0, 1, 2] : [];
+  return (
+    <>
+      {e.window ? (
+        <View style={[styles.abs, { left: cx - 1.6 * D, top: by - 1.1 * D, width: 3.2 * D, height: 1.3 * D, borderRadius: 1.6 * D, backgroundColor: 'rgba(245,200,106,0.08)' }]} />
+      ) : null}
+      {[-1, 1].map((side) => {
+        const mx = cx + side * 1.45 * D;
+        return (
+          <View key={side}>
+            <View style={[styles.abs, { left: mx - shaftW / 2, top: by - minaretH, width: shaftW, height: minaretH, backgroundColor: c }]} />
+            <View style={[styles.abs, { left: mx - 0.15 * D, top: by - minaretH + 0.42 * D, width: 0.3 * D, height: Math.max(2, 0.06 * D), borderRadius: 1, backgroundColor: c }]} />
+            <View
+              style={[
+                styles.abs,
+                {
+                  left: mx - shaftW / 2 - 0.02 * D,
+                  top: by - minaretH - cap,
+                  width: 0,
+                  height: 0,
+                  borderLeftWidth: shaftW / 2 + 0.02 * D,
+                  borderRightWidth: shaftW / 2 + 0.02 * D,
+                  borderBottomWidth: cap,
+                  borderLeftColor: 'transparent',
+                  borderRightColor: 'transparent',
+                  borderBottomColor: c,
+                },
+              ]}
+            />
+            {e.window ? (
+              <View style={[styles.abs, { left: mx - 1, top: by - minaretH + 0.62 * D, width: 2, height: Math.max(3, 0.1 * D), borderRadius: 1, backgroundColor: e.window, opacity: 0.85 }]} />
+            ) : null}
+          </View>
+        );
+      })}
+      {[-1, 1].map((side) => (
+        <View
+          key={`h${side}`}
+          style={[styles.abs, { left: cx + side * 0.72 * D - half / 2, top: by - bodyH - half / 2, width: half, height: half / 2, borderTopLeftRadius: half / 2, borderTopRightRadius: half / 2, backgroundColor: c }]}
+        />
+      ))}
+      <View style={[styles.abs, { left: cx - D / 2, top: domeTop, width: D, height: D / 2 + 1, borderTopLeftRadius: D / 2, borderTopRightRadius: D / 2, backgroundColor: c }]} />
+      <View style={[styles.abs, { left: cx - 0.54 * D, top: by - bodyH - drumH, width: 1.08 * D, height: drumH + 1, backgroundColor: c }]} />
+      <View style={[styles.abs, { left: cx - 1, top: domeTop - 0.22 * D, width: 2, height: 0.24 * D, backgroundColor: c }]} />
+      <View style={[styles.abs, { left: cx - 0.05 * D, top: domeTop - 0.3 * D, width: 0.1 * D, height: 0.1 * D, borderRadius: D, backgroundColor: c }]} />
+      <View style={[styles.abs, { left: cx - bodyW / 2, top: by - bodyH, width: bodyW, height: bodyH + 1, backgroundColor: c }]}>
+        {windows.map((i) => (
+          <View
+            key={i}
+            style={[
+              styles.abs,
+              {
+                left: bodyW / 2 + i * 0.4 * D - 0.06 * D,
+                top: bodyH * 0.32,
+                width: 0.12 * D,
+                height: 0.22 * D,
+                borderTopLeftRadius: 0.06 * D,
+                borderTopRightRadius: 0.06 * D,
+                backgroundColor: e.window,
+                opacity: i === 0 ? 0.95 : 0.75,
+              },
+            ]}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
+// ——— Hilal ———
+
+function Crescent({ e, box }: { e: Of<'crescent'>; box: Box }) {
+  const s = e.size * 3;
+  const cx = e.x * box.width;
+  const cy = e.y * box.height;
+  return (
+    <View style={[styles.abs, styles.center, { left: cx - s / 2, top: cy - s / 2, width: s, height: s }]}>
+      {[1, 0.66, 0.42].map((k, i) => (
+        <View key={k} style={[styles.abs, { width: s * k, height: s * k, borderRadius: (s * k) / 2, backgroundColor: `rgba(${e.rgb},${0.04 + i * 0.04})` }]} />
+      ))}
+      <Icon name="moon" size={e.size} color={e.color} style={{ transform: [{ rotate: '-28deg' }] }} />
+    </View>
   );
 }
 

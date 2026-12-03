@@ -39,6 +39,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'newspaper-outline', title: 'Rize’nin gündemi', text: 'İlçe ilçe güncel haberler, bildirimlerle.' },
   { icon: 'football-outline', title: 'Çaykur Rizespor', text: 'Fikstür, canlı skor, puan durumu ve kadro.' },
   { icon: 'leaf-outline', title: 'Çay ve ekonomi', text: 'Yaş çay fiyatı, döviz kurları ve altın.' },
+  { icon: 'moon-outline', title: 'Namaz vakitleri', text: 'İlçenize göre Diyanet vakitleri ve imsakiye.' },
   ...(DISCOVER_ENABLED ? [{ icon: 'compass-outline' as IconName, title: 'Rize’yi keşfet', text: 'Yaylalar, lezzetler, kültür ve tarih.' }] : []),
 ];
 

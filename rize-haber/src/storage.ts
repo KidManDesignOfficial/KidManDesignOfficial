@@ -14,6 +14,8 @@ const KEYS = {
   settings: 'rizehaber:settings:v1',
   teaData: 'rizehaber:teaData:v1',
   placeList: 'rizehaber:placeList:v1',
+  /** İlçe kimliği sona eklenir: her ilçenin indirilen vakitleri ayrı saklanır. */
+  prayerDays: 'rizehaber:prayerDays:v1:',
 } as const;
 
 type StoredNewsItem = Omit<NewsItem, 'publishedAt'> & { publishedAt: string | null };
@@ -113,4 +115,13 @@ export async function loadPlaceList(): Promise<string[]> {
 
 export function savePlaceList(ids: string[]): Promise<void> {
   return writeJson(KEYS.placeList, ids);
+}
+
+/** Bir ilçenin son indirilen namaz vakitleri (çevrimdışı açılışlar için; `prayer.ts` biçimi). */
+export function loadCachedPrayerDays(district: string): Promise<unknown> {
+  return readJson<unknown>(KEYS.prayerDays + district, null);
+}
+
+export function saveCachedPrayerDays(district: string, data: unknown): Promise<void> {
+  return writeJson(KEYS.prayerDays + district, data);
 }

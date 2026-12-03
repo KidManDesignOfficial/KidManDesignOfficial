@@ -1,6 +1,6 @@
 # Rize Haber
 
-Rize'deki günlük haberleri ve hava durumunu gösteren Android uygulaması (React Native + Expo SDK 58).
+Rize'deki günlük haberleri, hava durumunu ve namaz vakitlerini gösteren Android uygulaması (React Native + Expo SDK 58).
 
 ## Özellikler
 
@@ -11,6 +11,7 @@ Rize'deki günlük haberleri ve hava durumunu gösteren Android uygulaması (Rea
 | **Çay** | Sabah çay bahçesi sahnesi (kat kat çay tepeleri, şafak güneşi, sis, savrulan yapraklar) ve cam kartlar · buharı tüten ince belli bardak · güncel yaş çay alım fiyatı (resmî kaynak + ilan tarihi) · önceki yıla göre değişim · **tutar hesaplayıcı** · yıllara göre fiyat grafiği · kaynak bağlantıları |
 | **Ekonomi** | Piyasa ekranı sahnesi (ızgara, mum grafiği, canlı nokta, süzülen ₺ $ € £) ve cam kartlar · **kayan kur bandı** · TCMB döviz kurları (bayraklı) (USD, EUR, GBP, CHF, SAR, RUB, GEL; alış/satış) · gram ve ons altın · döviz çevirici · yaş çay fiyatı · çevrimdışı son veri · 10 dk'da bir otomatik yenileme |
 | **Hava** | Anlık durum · 24 saatlik ve 7 günlük tahmin · 12 ilçe, Ayder ve ~480 köy, belde, yayla (eski adlarıyla aranabilir, çevrimdışı) · havaya göre canlanan sahne (güneş, ay/yıldız, bulut, yağmur, şimşek, kar, sis) · isteğe bağlı yağmur sesi |
+| **İmsakiye** | Diyanet İşleri Başkanlığı’nın resmî namaz vakitleri: Rize Merkez ve 8 ilçe (Ardeşen, Çamlıhemşin, Çayeli, Fındıklı, Hemşin, İkizdere, İyidere, Pazar; seçilen ilçe Ayarlar’da saklanır) · sıradaki vakte saniye saniye geri sayım ve ilerleme çubuğu · miladi ve hicri tarih, Ramazan günü, arefe ve bayram etiketi · bugünün vakitleri (şu anki vakit vurgulu, geçenler sönük; Ramazan’da “Sahurun sonu” / “İftar”) · aylık imsakiye (ay ay gezinme, bugün ve cumalar belirgin) ve **Ramazan imsakiyesi** · vakte göre değişen gökyüzü sahnesi (seher, sabah, öğle, ikindi, akşam, gece; sahur ve iftarda cami pencereleri yanar) · **çevrimdışı:** Aralık 2026 – Aralık 2027 vakitleri uygulamanın içinde, ağdan ayda bir denetlenir · Diyanet sayfasına kaynak bağlantısı |
 | **Keşfet** _(şimdilik kapalı, uygulamada görünmez; `DISCOVER_ENABLED`)_ | **Kuşbakışı:** Rize’ye yukarıdan bakan 3B canlı harita — OpenStreetMap binaları, gerçek yollarda sağdan akan, tek yön kurallarına uyan araçlar (otomobil, sarı taksi, dolmuş, otobüs, kamyon), gece farlar ve sokak lambaları, kamera turu, trafik yoğunluğu, 16 noktaya uçuş (trafik canlandırmadır) · **Bugün:** “Bugün nereye gideyim?” önerileri (hava, mevsim, saat ve uzaklığa göre; gerekçeleriyle, “Başka öner”, akşamları yarın için) · yakındaki gezi yerleri ve lezzet durakları · en çok önerilenler · isteğe bağlı yaklaşık konum (koordinat telefondan çıkmaz) · **Gezi:** 34 yer (yayla, doğa, tarihi yapılar, müze; kaynaklı), uzaklık ve “yakına göre” sıralama, haritada aç, gezi listem, paylaş · **Lezzet:** “Nerede yenir?” (kaynağıyla sık önerilen lokanta, kafe ve pideciler; puan ve fiyat uydurulmaz, harita bağlantısıyla güncel yorumlar) · 14 coğrafi işaretli ürün ve yöresel tatlar · **Kültür:** Rize bezi, horon, kemençe, tulum, şenlikler, pratik bilgiler · **Tarihçe** |
 | **Ana ekran widget’ları** | Android ana ekranı için 5 widget, her boyuta ayrı düzen (2×1’den 4×3’e): **Hava Durumu** (büyük sıcaklık, en yüksek/düşük; genişletince yarı saydam panelde önümüzdeki saatler) · **Son Haberler** (yüksekliğe ve başlık uzunluğuna göre 1–4 haber; kaynak ve yayın zamanı, dokunulan haber açılır) · **Döviz, Altın ve Çay** (sembol rozetli satırlar ya da 4×1’de yan yana sütunlar) · **Çaykur Rizespor** (skor tabelası: takım rozetleri, saat ya da skor, canlı maçta kırmızı “CANLI”) · **Hızlı Erişim** (beş sekmeye tek dokunuş, yumuşak tonlu düğmeler) · Android 12+’da başlatıcının köşe yarıçapına uyar · uygulamanın rengi, açık/koyu görünümü, tek renk düzeni ve yazı boyutu · TalkBack için tam cümle açıklamalar · ~30 dk’da bir arka planda tazelenir (yalnızca widget varsa ve yalnızca eklenen widget’ların verisi) · Ayarlar’dan tek dokunuşla ekleme · uygulama simgesine basılı tutunca sekme kısayolları |
 | **Ayarlar** (⚙️) | açık/koyu/sistem · 7 renk (Grafit dahil) · **tek renk düzeni** (sahneler, başlıklar ve vurgular seçilen rengin tonlarında; Grafit ile siyah-beyaz) · her sekme için ayrı seçilen arka plan sahnesi (Ayarlar → Arka planlar) · yazı boyutu (Normal/Büyük/Çok büyük) · özelleştirme (arayüz animasyonları, hareketli arka planlar, titreşim, yağmur sesi, açılış ekranı) · varsayılan hava konumu (ilçe veya köy) · bildirimler · kaydedilenleri temizle · hakkında ve veri kaynakları |
@@ -27,6 +28,17 @@ Maç hatırlatmaları telefonda zamanlanır; uygulama kapalıyken gelen skor bil
 olduğundan (Android en sık 15 dakikada bir çalıştırır) gecikmeli gelebilir.
 
 Haber metinleri kopyalanmaz; yalnızca başlık, kaynak ve bağlantı gösterilir.
+
+### Namaz vakitleri hakkında
+Vakitler **hesaplanmaz**; yalnızca Diyanet İşleri Başkanlığı’nın yayımladığı resmî vakitler gösterilir.
+Uygulamaya gömülü `data/namaz-vakitleri.json` dosyasını `scripts/prayer-times.py` üretir
+(`python3 scripts/prayer-times.py 2026-12-01 2027-12-31`): betik vakitleri ezanvakti.imsakiyem.com’dan
+indirir, ikinci kaynakla (ezanvakti.emushaf.net) gün gün karşılaştırır ve tek bir fark görürse durur.
+Uygulama açıkken önümüzdeki 46 günün tamamı elde yoksa ya da son denetim 30 günden eskiyse aynı kaynaklardan
+güncel veriyi indirir (`src/prayerData.ts`); her yanıt sıkı biçimde doğrulanır (vakit sırası, öğlenin saat
+aralığı, ilçe kodu), bozuk yanıt hiç gösterilmez. Derepazarı, Güneysu ve Kalkandere için Diyanet ayrı vakit
+yayımlamaz; uygulama bunu kaynak kartında belirtir. Gömülü veri 2027 sonunda biter; yılda bir betik yeniden
+çalıştırılıp dosya güncellenmelidir (ağ açıksa uygulama yine de güncel vakitleri indirir).
 
 ## Çay fiyatını güncelleme (APK gerekmez)
 
@@ -101,6 +113,11 @@ src/net.ts                   Ortak ağ katmanı: zaman aşımı, geçici hatalar
 src/backdrops.ts, src/components/Backdrop.tsx  Sekmelerin seçilebilir arka plan sahneleri ve çizimi
 src/tea.ts, src/teaData.ts  Çay fiyatı verisi: doğrulama, hesaplama, uzaktan güncelleme
 data/cay.json               Güncel çay fiyatı (uygulama buradan okur)
+data/namaz-vakitleri.json   Gömülü resmî namaz vakitleri (9 ilçe) — scripts/prayer-times.py üretir
+src/prayer.ts               Namaz vakitleri: ayrıştırma, doğrulama, sıradaki vakit, Ramazan/bayram, imsakiye (saf, test edilir)
+src/prayerData.ts           Namaz vakitlerinin yüklenmesi: gömülü veri + önbellek + ağdan güncelleme
+src/prayerScene.ts          İmsakiye sahnesi: vakte göre gökyüzü ve cam renkleri (saf, test edilir)
+src/screens/PrayerScreen.tsx İmsakiye ekranı
 src/data/rize.ts            Rize tarihçesi ve çayın hikâyesi (kaynaklarıyla)
 src/data/discover.ts        Gezilecek yerler, lezzetler, kültür (kaynaklarıyla)
 src/rizespor/                Rizespor: veri okuma (api, parse), canlı takip (live), sezon özeti (season), diziliş, hatırlatmalar

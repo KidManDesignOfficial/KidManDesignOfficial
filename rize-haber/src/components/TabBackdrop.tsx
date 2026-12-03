@@ -8,6 +8,7 @@ import { useWindowDimensions } from 'react-native';
 import type { BackdropTab } from '../backdrops';
 import type { RizeSky } from '../rizeScene';
 import { ECON_CHROME } from '../economyScene';
+import { PRAYER_SKY, type SkyPhase } from '../prayerScene';
 import { STADIUM_CHROME } from '../rizespor/stadium';
 import { TEA_CHROME } from '../teaScene';
 import { sceneTint, useTheme } from '../theme';
@@ -19,7 +20,7 @@ import RizeScene from './RizeScene';
 import StadiumScene, { Fireworks } from './StadiumScene';
 import TeaScene from './TeaScene';
 
-const FIXED_CHROME: Record<Exclude<BackdropTab, 'news' | 'weather'>, SkyChrome> = {
+const FIXED_CHROME: Record<Exclude<BackdropTab, 'news' | 'weather' | 'prayer'>, SkyChrome> = {
   rizespor: STADIUM_CHROME,
   tea: TEA_CHROME,
   economy: ECON_CHROME,
@@ -27,11 +28,18 @@ const FIXED_CHROME: Record<Exclude<BackdropTab, 'news' | 'weather'>, SkyChrome> 
 
 /**
  * Seçili sahnenin üst başlık / alt sekme çubuğu renkleri. Haberler'de özgün sahnenin rengi saate
- * göre değiştiği için `newsSky` verilir. Hava sekmesinin rengi havadan gelir; burada kullanılmaz.
+ * göre, İmsakiye'de vakte göre değiştiği için `newsSky` / `prayerPhase` verilir. Hava sekmesinin
+ * rengi havadan gelir; burada kullanılmaz.
  */
-export function useTabChrome(tab: Exclude<BackdropTab, 'weather'>, newsSky?: RizeSky): SkyChrome {
+export function useTabChrome(tab: Exclude<BackdropTab, 'weather'>, newsSky?: RizeSky, prayerPhase: SkyPhase = 'gece'): SkyChrome {
   const backdrop = useBackdrop(tab);
-  const raw = backdrop.scene ? backdrop.scene.chrome : tab === 'news' ? newsSky!.chrome : FIXED_CHROME[tab];
+  const raw = backdrop.scene
+    ? backdrop.scene.chrome
+    : tab === 'news'
+      ? newsSky!.chrome
+      : tab === 'prayer'
+        ? PRAYER_SKY[prayerPhase].chrome
+        : FIXED_CHROME[tab];
   return useToneChrome(raw);
 }
 
@@ -78,4 +86,10 @@ export function TeaBackdrop({ active }: { active: boolean }) {
 export function EconomyBackdrop({ active }: { active: boolean }) {
   const backdrop = useBackdrop('economy');
   return backdrop.scene ? <BackdropView scene={backdrop.scene} active={active} /> : <EconomyScene active={active} />;
+}
+
+/** İmsakiye: seçilen sahne ya da içinde bulunulan vaktin göğü. */
+export function PrayerBackdrop({ active, phase }: { active: boolean; phase: SkyPhase }) {
+  const backdrop = useBackdrop('prayer');
+  return <BackdropView scene={backdrop.scene ?? PRAYER_SKY[phase]} active={active} />;
 }

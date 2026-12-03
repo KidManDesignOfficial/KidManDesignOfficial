@@ -73,6 +73,7 @@ const START_TABS = ([
   { id: 'tea', label: 'Çay' },
   { id: 'economy', label: 'Ekonomi' },
   { id: 'weather', label: 'Hava' },
+  { id: 'prayer', label: 'İmsakiye' },
   { id: 'rize', label: 'Keşfet' },
 ] as { id: TabId; label: string }[]).filter((t) => DISCOVER_ENABLED || t.id !== 'rize');
 
