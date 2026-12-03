@@ -14,7 +14,7 @@ Yüklenecek paket: GitHub → Actions → son başarılı **Rize Haber APK** ça
 **`rize-haber-aab-google-play`** (içinden çıkan `.aab` dosyası). APK değil, **AAB** yüklenir.
 AAB 90 gün saklanır; süresi geçtiyse aynı sayfada **Re-run all jobs** ile yeniden üretin.
 
-**Güncel paket:** sürüm adı **1.21.0**, sürüm kodu **34**, hedef Android 16 (API 36), Play’in yeni uygulama
+**Güncel paket:** sürüm adı **1.22.0**, sürüm kodu **35**, hedef Android 16 (API 36), Play’in yeni uygulama
 şartını karşılar. Paket kalıcı **Rize Haber** anahtarıyla imzalanır (derleme kaydında “✅ AAB kalıcı Rize Haber
 anahtarıyla imzalandı” satırı görünmelidir).
 
@@ -118,7 +118,9 @@ açık servislerden okunur; bu isteklerde kullanıcıya ait veri gönderilmez (h
 seçilen yerin bilinen koordinatı gider, telefonun konumu değil). Tüm bağlantılar HTTPS’tir.
 
 Paketteki izinler (derleme kaydı → “İzinleri listele”): İnternet, bildirim, titreşim, ses ayarları (yağmur
-sesi), açılışta başlama ve arka plan işi (bildirimler için). Konum, mikrofon, kamera, depolama ve reklam
+sesi), açılışta başlama ve arka plan işi (bildirimler için), alarmlar ve hatırlatıcılar
+(`SCHEDULE_EXACT_ALARM`: namaz vakti bildiriminin vakit girdiği dakikada çalması için; kullanıcı açar, Play beyanı
+gerektirmez. `USE_EXACT_ALARM` kullanılmaz). Konum, mikrofon, kamera, depolama ve reklam
 kimliği **yoktur**.
 
 ### Diğer beyanlar
@@ -132,7 +134,7 @@ COVID-19 izleme: **Hayır** · Fotoğraf/video izni: **Kullanılmıyor**
    kullanıcılarının Gmail adreslerini ekleyin (en az 12, öneri 15–20).
 2. **Ülkeler/bölgeler:** Türkiye (isterseniz tümü).
 3. **Yeni sürüm oluştur** → Play Uygulama İmzalama’yı kabul edin → `.aab` dosyasını yükleyin →
-   Sürüm adı `1.21.0` · Sürüm notları: `SURUM-NOTLARI.txt`.
+   Sürüm adı `1.22.0` · Sürüm notları: `SURUM-NOTLARI.txt`.
 4. **İncelemeye gönder.** Onaylanınca “Katılım bağlantısı”nı testçilere gönderin (aşağıdaki mesaj).
 5. Testçiler bağlantıdan **teste katılmalı ve uygulamayı Play Store’dan indirmeli**. 14 gün boyunca
    testten ayrılmamalılar; arada uygulamayı açıp kullanmaları yeterli.

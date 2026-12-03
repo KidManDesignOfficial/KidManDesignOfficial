@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # APK'yı emülatöre kurar, açar ve 25 sn sonra hâlâ çalışıyor mu bakar; widget bağlantısını ve
-# ana ekran widget'larının sistemde kayıtlı olduğunu denetler. Tanıtımı geçip İmsakiye sekmesini açar.
+# ana ekran widget'larının sistemde kayıtlı olduğunu denetler. Tanıtımı geçip İmsakiye sekmesini açar,
+# vakit bildirimini açıp alarmların kurulduğunu ve deneme bildiriminin sesini denetler.
 # Çökme kaydını (logcat) ve ekran görüntülerini smoke/ klasörüne yazar.
 set -u
 PKG=com.kidmandesign.rizehaber
@@ -33,6 +34,52 @@ adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "riz
 sleep 6
 adb shell screencap -p /sdcard/imsakiye.png && adb pull /sdcard/imsakiye.png smoke/ekran-imsakiye.png
 
+# Namaz vakti bildirimi (uçtan uca): izinleri ver, karttaki anahtara dokun, sistemde alarmların kurulduğunu
+# ve deneme bildiriminin vakit kanalına düştüğünü denetle. Anahtar bulunamazsa yalnızca not düşülür.
+center() { # $1: uiautomator özniteliği (ör. content-desc="..."); ekrandaki öğenin ortası ya da boş
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  local B
+  B=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -F "$1" | grep -oE 'bounds="[^"]+"' | head -1)
+  [ -z "$B" ] && return 0
+  read -r X1 Y1 X2 Y2 <<< "$(echo "$B" | grep -oE '[0-9]+' | tr '\n' ' ')"
+  echo "$(( (X1 + X2) / 2 )) $(( (Y1 + Y2) / 2 ))"
+}
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow 2>/dev/null
+ALERT_FAIL=""
+SW=""
+read -r SW_W SW_H <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr 'x' ' ')"
+for _ in 1 2 3 4 5; do
+  SW=$(center 'content-desc="Vakit bildirimi"')
+  [ -n "$SW" ] && break
+  adb shell input swipe $(( SW_W / 2 )) $(( SW_H * 3 / 4 )) $(( SW_W / 2 )) $(( SW_H * 3 / 8 )) 400
+  sleep 1
+done
+if [ -n "$SW" ]; then
+  adb shell input tap $SW
+  sleep 6
+  adb shell dumpsys alarm > smoke/alarm.txt
+  ALARMS=$(grep -cE "Alarm\{.*$PKG" smoke/alarm.txt || true)
+  echo "===== Vakit bildirimi: sistemde kurulu alarm sayısı: $ALARMS ====="
+  [ "$ALARMS" -lt 10 ] && ALERT_FAIL="alarm kurulmadı ($ALARMS)"
+  TEST=$(center 'text="Deneme bildirimi gönder"')
+  if [ -n "$TEST" ]; then
+    adb shell input tap $TEST
+    sleep 3
+    adb shell dumpsys notification --noredact > smoke/bildirim.txt
+    if grep -q "Deneme · Namaz vakti bildirimi" smoke/bildirim.txt && grep -q "namaz-vakti-tini" smoke/bildirim.txt && grep -q "vakit_tinisi" smoke/bildirim.txt; then
+      echo "Deneme bildirimi vakit kanalında ve vakit tınısıyla gösterildi."
+    else
+      ALERT_FAIL="$ALERT_FAIL deneme bildirimi kanalı/sesi bulunamadı"
+    fi
+  else
+    echo "NOT: deneme düğmesi bulunamadı"
+  fi
+  adb shell screencap -p /sdcard/bildirim.png && adb pull /sdcard/bildirim.png smoke/ekran-vakit-bildirimi.png
+else
+  echo "NOT: Vakit bildirimi anahtarı bulunamadı"
+fi
+
 adb logcat -d > smoke/logcat.txt
 PID=$(adb shell pidof "$PKG" | tr -d '\r' || true)
 
@@ -52,6 +99,10 @@ echo "$WIDGETS"
 COUNT=$(echo "$WIDGETS" | grep -c WidgetProvider || true)
 if [ "$COUNT" -lt 5 ]; then
   echo "SONUÇ: WIDGET KAYDI EKSİK ($COUNT/5)"
+  exit 1
+fi
+if [ -n "$ALERT_FAIL" ]; then
+  echo "SONUÇ: VAKİT BİLDİRİMİ HATALI: $ALERT_FAIL"
   exit 1
 fi
 echo "SONUÇ: Uygulama açık ve çalışıyor (pid $PID)"

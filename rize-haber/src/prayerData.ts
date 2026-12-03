@@ -47,6 +47,12 @@ export async function fetchPrayerDays(district: string, today: string, signal?: 
   return days;
 }
 
+/** Ağa çıkmadan bir ilçenin bilinen vakitleri: gömülü veri + son indirilen kopya (bildirim zamanlaması için). */
+export async function loadPrayerDays(district: string): Promise<PrayerDays> {
+  const cached = deserializeDays(await loadCachedPrayerDays(district), district);
+  return mergeDays(parseBundle(bundledJson, district), cached?.days);
+}
+
 type Loaded = { district: string; savedAt: number | null; days: PrayerDay[] };
 
 export type PrayerTimes = {

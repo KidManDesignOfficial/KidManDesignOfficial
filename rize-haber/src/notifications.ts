@@ -26,6 +26,8 @@ import {
   syncMatchReminders,
 } from './rizespor/reminders';
 import { saveCachedNews } from './offline';
+import { ALERT_DATA_KIND } from './prayerAlerts';
+import { getPrayerAlertSettings, syncPrayerAlerts } from './prayerNotifications';
 import { fetchRss, keepRelevant } from './rss';
 import {
   clearSeenIds,
@@ -42,11 +44,12 @@ const CHECK_INTERVAL_MINUTES = 30;
 /** Tek seferde en fazla bu kadar ayrı bildirim; fazlası tek özet bildirimde toplanır. */
 const MAX_INDIVIDUAL = 3;
 
+// Uygulama açıkken: haber ve maç bildirimleri sessiz gösterilir; vakit bildirimi sesiyle çalar.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
+  handleNotification: async (n) => ({
     shouldShowBanner: true,
     shouldShowList: true,
-    shouldPlaySound: false,
+    shouldPlaySound: n.request.content.data?.kind === ALERT_DATA_KIND,
     shouldSetBadge: false,
   }),
 });
@@ -89,7 +92,7 @@ export async function checkForNewNews(): Promise<number> {
   return fresh.length;
 }
 
-/** Görev; haber bildirimi, Rizespor özellikleri ve widget'lardan açık olanları sırayla çalıştırır. */
+/** Görev; haber bildirimi, Rizespor özellikleri, vakit bildirimleri ve widget'lardan açık olanları sırayla çalıştırır. */
 TaskManager.defineTask(NEWS_TASK, async () => {
   let failed = false;
   let newsFetched = false;
@@ -105,6 +108,12 @@ TaskManager.defineTask(NEWS_TASK, async () => {
   const match = await getMatchSettings();
   if (match.reminders || match.scoreAlerts) {
     await rizesporBackgroundCheck().catch(() => {
+      failed = true;
+    });
+  }
+  // Vakit bildirimlerinin 14 günlük penceresini ileri kaydırır (ağ kullanmaz).
+  if ((await getPrayerAlertSettings()).enabled) {
+    await syncPrayerAlerts().catch(() => {
       failed = true;
     });
   }
@@ -124,7 +133,9 @@ export type EnableResult = 'enabled' | 'permission-denied' | 'unavailable';
  */
 export async function refreshBackgroundTask(): Promise<'ok' | 'unavailable'> {
   const match = await getMatchSettings();
-  const needed = (await loadNotificationsEnabled()) || match.reminders || match.scoreAlerts || placedWidgets().size > 0;
+  const prayer = await getPrayerAlertSettings();
+  const needed =
+    (await loadNotificationsEnabled()) || match.reminders || match.scoreAlerts || prayer.enabled || placedWidgets().size > 0;
   const registered = await TaskManager.isTaskRegisteredAsync(NEWS_TASK);
   if (!needed) {
     if (registered) await BackgroundTask.unregisterTaskAsync(NEWS_TASK);

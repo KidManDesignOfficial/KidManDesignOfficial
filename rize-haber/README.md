@@ -40,6 +40,14 @@ aralığı, ilçe kodu), bozuk yanıt hiç gösterilmez. Derepazarı, Güneysu v
 yayımlamaz; uygulama bunu kaynak kartında belirtir. Gömülü veri 2027 sonunda biter; yılda bir betik yeniden
 çalıştırılıp dosya güncellenmelidir (ağ açıksa uygulama yine de güncel vakitleri indirir).
 
+**Vakit bildirimi** (`src/prayerAlerts.ts` planı, `src/prayerNotifications.ts` kurulumu): açıkken seçilen
+vakitler için önümüzdeki 14 günün bildirimleri telefonun alarm servisine kurulur; uygulama her açıldığında,
+ilçe/ayar değişince ve arka plan görevinde pencere ileri kaydırılır (yalnızca değişen bildirimler silinip
+eklenir). Tam dakikasında çalması Android 12+ “Alarmlar ve hatırlatıcılar” iznine bağlıdır; izin yoksa
+bildirim birkaç dakika gecikebilir ve kart bunu söyler. Ses, `scripts/vakit-tinisi.py` ile sentezlenen özgün
+`assets/sounds/vakit_tinisi.wav` dosyasıdır (kayıt ya da telifli ses içermez); ikinci seçenek telefonun
+bildirim sesidir. Android'de kanal sesi sonradan değişmediği için iki ayrı kanal vardır.
+
 ## Çay fiyatını güncelleme (APK gerekmez)
 
 Yaş çay alım fiyatı yılda bir kez (genellikle Mayıs’ta) açıklanır. Yeni fiyat açıklandığında:

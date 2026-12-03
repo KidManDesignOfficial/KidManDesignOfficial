@@ -125,3 +125,14 @@ export function loadCachedPrayerDays(district: string): Promise<unknown> {
 export function saveCachedPrayerDays(district: string, data: unknown): Promise<void> {
   return writeJson(KEYS.prayerDays + district, data);
 }
+
+const PRAYER_ALERTS_KEY = 'rizehaber:prayerAlerts:v1';
+
+/** Vakit bildirimi ayarları (ham; `prayerAlerts.ts` → `sanitizeAlertSettings` ile okunur). */
+export function loadPrayerAlertSettings(): Promise<unknown> {
+  return readJson<unknown>(PRAYER_ALERTS_KEY, null);
+}
+
+export function savePrayerAlertSettings(value: unknown): Promise<void> {
+  return writeJson(PRAYER_ALERTS_KEY, value);
+}

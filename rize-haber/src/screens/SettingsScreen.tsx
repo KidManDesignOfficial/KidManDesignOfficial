@@ -30,6 +30,8 @@ import { useFavorites } from '../favorites';
 import { disableNewsNotifications, enableNewsNotifications, setMatchFeature } from '../notifications';
 import { REMINDER_MINUTES, getMatchSettings } from '../rizespor/reminders';
 import { loadNotificationsEnabled } from '../storage';
+import { prayerDistrict } from '../prayer';
+import { usePrayerAlerts } from '../usePrayerAlerts';
 import { buildColors } from '../colors';
 import { ECON_CHROME, MARKET } from '../economyScene';
 import { GLASS, STADIUM_CHROME } from '../rizespor/stadium';
@@ -378,6 +380,8 @@ export default function SettingsScreen() {
       <Card>
         <NotificationSetting styles={styles} />
         <View style={styles.divider} />
+        <PrayerAlertSetting styles={styles} />
+        <View style={styles.divider} />
         <MatchSetting
           styles={styles}
           settingKey="reminders"
@@ -670,6 +674,33 @@ function NotificationSetting({ styles }: { styles: Record<string, object> }) {
           trackColor={{ true: colors.primary, false: colors.border }}
           thumbColor="#FFFFFF"
           accessibilityLabel="Yeni haber bildirimleri"
+        />
+      )}
+    </View>
+  );
+}
+
+/** Vakit bildirimi aç/kapa; vakit ve ses seçimi İmsakiye sekmesindedir. */
+function PrayerAlertSetting({ styles }: { styles: Record<string, object> }) {
+  const { colors, settings } = useTheme();
+  const alerts = usePrayerAlerts(settings.prayerDistrictId);
+  return (
+    <View style={styles.switchRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.rowLabel}>Namaz vakti bildirimi</Text>
+        <Text style={styles.rowHint}>
+          Vakit girince sesli bildirim ({prayerDistrict(settings.prayerDistrictId).name}). Vakitleri ve sesi İmsakiye sekmesinden seçin.
+        </Text>
+      </View>
+      {alerts.loading ? (
+        <ActivityIndicator color={colors.primary} />
+      ) : (
+        <Switch
+          value={alerts.settings.enabled}
+          onValueChange={(v) => alerts.update({ enabled: v })}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          thumbColor="#FFFFFF"
+          accessibilityLabel="Namaz vakti bildirimi"
         />
       )}
     </View>

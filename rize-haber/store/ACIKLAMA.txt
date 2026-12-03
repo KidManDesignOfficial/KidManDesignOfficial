@@ -33,7 +33,8 @@ Rize Haber, Rize’ye dair her gün baktığınız şeyleri tek uygulamada topla
 
 🌙 NAMAZ VAKİTLERİ VE İMSAKİYE
 • Rize Merkez, Ardeşen, Çamlıhemşin, Çayeli, Fındıklı, Hemşin, İkizdere, İyidere ve Pazar için Diyanet İşleri Başkanlığı’nın resmî vakitleri
-• Sıradaki vakte saniye saniye geri sayım, hicri tarih, aylık imsakiye
+• Geri sayım, hicri tarih, aylık imsakiye
+• İsteğe bağlı sesli vakit bildirimi
 • Ramazan’da sahur ve iftar sayacı, Ramazan imsakiyesi, bayram günleri
 • İnternet yokken de çalışır: bir yıllık vakitler uygulamanın içindedir
 

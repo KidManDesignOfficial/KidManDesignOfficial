@@ -35,6 +35,7 @@ import { loadSettings } from './src/storage';
 import { DISCOVER_ENABLED, ThemeProvider, useTheme, type Settings, type TabId, tint } from './src/theme';
 import type { WidgetLink } from './src/widgets/links';
 import { useWidgetLinks, useWidgetSync } from './src/widgets/useWidgets';
+import { usePrayerAlertSync } from './src/usePrayerAlerts';
 
 // Bildirim yanıtı yalnızca telefonda vardır; web önizlemesinde boş döner.
 const useNotificationResponse =
@@ -133,6 +134,8 @@ function Main() {
 
   // Ana ekran widget'ları ve uygulama kısayolları: dokunulan sekmeyi (ve haberi) açar.
   useWidgetSync();
+  // Vakit bildirimleri: açılışta, uygulamaya dönünce ve ilçe değişince önümüzdeki 14 gün yeniden kurulur.
+  usePrayerAlertSync(settings.prayerDistrictId);
   useWidgetLinks(
     useCallback(
       (link: WidgetLink) => {
@@ -363,7 +366,7 @@ function Main() {
 
 /**
  * Bildirime dokunulunca: haber bildirimi ise haberi açar; Rizespor bildirimi ise Rizespor
- * sekmesine geçip ilgili maçı açar.
+ * sekmesine geçip ilgili maçı açar; vakit bildirimi İmsakiye sekmesini açar.
  */
 function useOpenNotifications(goTo: (tab: Tab) => void, closeSaved: () => void, openMatch: (id: string | null) => void) {
   const { colors } = useTheme();
@@ -377,6 +380,10 @@ function useOpenNotifications(goTo: (tab: Tab) => void, closeSaved: () => void, 
     handled.current = id;
 
     const data = response.notification.request.content.data ?? {};
+    if (data.screen === 'prayer') {
+      goTo('prayer');
+      return;
+    }
     if (data.screen === 'rizespor') {
       goTo('rizespor');
       // Her dokunuş ayrı bir istektir: aynı maç için ikinci bildirim de maçı yeniden açar.

@@ -19,6 +19,7 @@ import { useAppActive } from '../appState';
 import { HeroCard } from '../components/HeroCard';
 import { Icon, type IconName } from '../components/Icon';
 import { useScrollTopOnShow } from '../components/motion';
+import { PrayerAlertsCard } from '../components/PrayerAlertsCard';
 import { PrayerBackdrop, useTabChrome } from '../components/TabBackdrop';
 import { Card, Chip, LinkRow, PrimaryButton, SectionTitle } from '../components/ui';
 import { tapFeedback } from '../haptics';
@@ -337,6 +338,9 @@ export default function PrayerScreen({
               </Card>
             </>
           ) : null}
+
+          <SectionTitle light>Bildirim</SectionTitle>
+          <PrayerAlertsCard districtId={district.id} style={styles.card} accent={accent} />
 
           {ramadan && ramadan.days.length > 0 ? (
             <>

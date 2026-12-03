@@ -1,6 +1,6 @@
 # Rize Haber – Gizlilik Politikası
 
-**Yürürlük tarihi:** 3 Aralık 2026
+**Yürürlük tarihi:** 4 Aralık 2026
 
 Rize Haber, Rize’nin haberlerini, hava durumunu, yaş çay alım fiyatını, döviz ve altın fiyatlarını,
 Çaykur Rizespor maç bilgilerini ve namaz vakitlerini sunan bağımsız bir mobil uygulamadır. Bu metin, uygulamanın hangi verileri
@@ -21,7 +21,7 @@ Aşağıdakiler yalnızca telefonunuzun uygulama depolamasında tutulur, hiçbir
 
 - Görünüm ayarları (açık/koyu görünüm, renk, renk düzeni, sekme arka planları, yazı boyutu, açılış sekmesi), varsayılan hava durumu konumu ve namaz vakitleri için seçtiğiniz ilçe
 - Kaydettiğiniz haberler
-- Bildirim tercihleriniz
+- Bildirim tercihleriniz (namaz vakti bildirimi için seçtiğiniz vakitler ve ses dahil)
 - Çevrimdışı kullanım için son indirilen haber, hava durumu, çay fiyatı, döviz/altın, Rizespor ve namaz vakti verileri
 - Ana ekran widget’larında gösterilen son veriler (haber başlıkları, hava, kurlar, maç bilgisi ve görünüm
   renkleri). Bunlar yalnızca sizin eklediğiniz widget’larda, telefonunuzun ana ekranında görünür; ana
@@ -49,7 +49,9 @@ Bir habere veya kaynağa dokunduğunuzda ilgili sayfa telefonunuzun tarayıcıs�
 
 ## Bildirimler
 
-Haber, maç hatırlatması ve skor bildirimleri **telefonunuzda** oluşturulur. Uygulama bunun için bir
+Haber, maç hatırlatması, skor ve namaz vakti bildirimleri **telefonunuzda** oluşturulur. Namaz vakti
+bildirimleri, uygulamada kayıtlı resmî vakitlere göre telefonun alarm servisiyle önceden kurulur; bunun için
+ağa veri gönderilmez. Uygulama bunun için bir
 bildirim sunucusu ya da cihaz kimliği kullanmaz. Bildirimleri Ayarlar’dan veya telefonunuzun
 ayarlarından istediğiniz zaman kapatabilirsiniz.
 
@@ -58,7 +60,8 @@ ayarlarından istediğiniz zaman kapatabilirsiniz.
 | İzin | Neden |
 |---|---|
 | İnternet | İçerik indirmek için |
-| Bildirim | Yalnızca siz açarsanız; haber ve maç bildirimleri için |
+| Bildirim | Yalnızca siz açarsanız; haber, maç ve namaz vakti bildirimleri için |
+| Alarmlar ve hatırlatıcılar | Yalnızca namaz vakti bildirimini açar ve bu izni verirseniz; bildirimin vakit girdiği dakikada çalması için |
 | Titreşim | Dokunsal geri bildirim ve gol anı için (Ayarlar’dan kapatılabilir) |
 | Ses ayarları | Yalnızca isteğe bağlı yağmur sesini çalmak için; mikrofon kullanılmaz |
 | Arka planda çalışma / açılışta başlama | Açtığınız bildirimlerin ve ana ekrana eklediğiniz widget’ların uygulama kapalıyken de güncellenebilmesi için |
