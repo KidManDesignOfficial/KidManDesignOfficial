@@ -107,7 +107,8 @@ jobs:
             exit 1
           fi
           # Namaz vakti bildiriminin sesi JS'den adıyla çağrılır; kaynak küçültme açılırsa sessizce silinebilir.
-          if ! unzip -l "$APK" | grep -q "res/raw/vakit_tinisi.wav"; then
+          # Release derlemesi dosya yollarını kısaltır (res/xy.wav), ad ise kaynak tablosunda kalır: tablodan denetlenir.
+          if ! "$AAPT2" dump resources "$APK" | grep -qE "resource 0x[0-9a-f]+ raw/vakit_tinisi$"; then
             echo "::error::Vakit tınısı (res/raw/vakit_tinisi.wav) pakette yok; namaz vakti bildirimi sessiz kalır."
             exit 1
           fi
