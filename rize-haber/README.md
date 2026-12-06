@@ -48,6 +48,18 @@ bildirim birkaç dakika gecikebilir ve kart bunu söyler. Ses, `scripts/vakit-ti
 `assets/sounds/vakit_tinisi.wav` dosyasıdır (kayıt ya da telifli ses içermez); ikinci seçenek telefonun
 bildirim sesidir. Android'de kanal sesi sonradan değişmediği için iki ayrı kanal vardır.
 
+### 3B Rize (önizleme, Faz 1)
+Ayarlar → Önizleme → **3B Rize** açılır. Sahnede rastgele yerleştirilmiş bina ya da yol yoktur: binalar, yollar,
+deniz, parklar, çay bahçeleri, duraklar ve banklar OpenStreetMap’ten (ODbL), arazi yüksekliği AWS Terrain Tiles’tan
+(10 m ızgara) gelir. Veri dosyası `data/rize-sehir-3b.json`, `scripts/rize-city-data.py` ile üretilir
+(`python3 scripts/rize-city-data.py --refresh`; ham yanıtlar `.cache/` altında saklanır, depoya girmez).
+OSM’de kat sayısı yalnızca 40 binada vardır; diğerlerinin katı yapı türü ve taban alanından tahmin edilir
+(bilgi kartı bunu söyler). Yol genişlikleri yol sınıfına göredir. Ağaçlar yalnızca OSM’de yeşil/boş görünen
+alanlara belirlenimci ızgarayla dikilir. Modüller `src/city3d/` altındadır (`demTerrain`, `osmFetcher`,
+`roadAndSidewalkBuilder`, `buildingBuilder`, `landscapeBuilder`, `dayNightCycle`, `mainScene`); three.js
+0.186.1 ilk açılışta jsDelivr’den yüklenir. Uygulama açılışta depodaki güncel veri dosyasını arka planda indirip
+bir sonraki açılış için saklar.
+
 ## Çay fiyatını güncelleme (APK gerekmez)
 
 Yaş çay alım fiyatı yılda bir kez (genellikle Mayıs’ta) açıklanır. Yeni fiyat açıklandığında:

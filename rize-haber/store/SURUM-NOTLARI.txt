@@ -1,7 +1,7 @@
 <tr-TR>
-Rize Haber 1.26.0 🌱
-• Çay Hasadı yenilendi: çalılar ve filizler gerçek çay bitkisi gibi çiziliyor; tomurcuk, iki yaprak bir tomurcuk ve sertleşen yaprak ayırt ediliyor.
-• Artık 8 işçiye kadar ekip kurabilirsin.
-• Yeni: parıldayan altın filiz (3 kat kilo) ve filizleri hızlandıran bereket yağmuru.
-• Seri yazıları, uçuşan yapraklar ve kısa sesler.
+Rize Haber 1.27.0 🏙️
+• Önizleme: 3B Rize (Ayarlar → Önizleme). Rize Merkez, OpenStreetMap’teki 3.158 bina, gerçek yollar, kaldırımlar, köprüler ve gerçek arazi yüksekliğiyle 3B kuruldu.
+• Güneş Rize’nin gerçek konumuna göre doğup batar; gece pencereler ve sokak lambaları yanar.
+• Yağmur ve yamaç sisi açılıp kapatılabilir; saat kaydırılabilir.
+• İlk açılışta internet gerekir.
 </tr-TR>

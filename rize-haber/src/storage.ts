@@ -158,3 +158,14 @@ export function loadPrayerAlertSettings(): Promise<unknown> {
 export function savePrayerAlertSettings(value: unknown): Promise<void> {
   return writeJson(PRAYER_ALERTS_KEY, value);
 }
+
+const CITY3D_DATA_KEY = 'rizehaber:city3dData:v1';
+
+/** 3B Rize şehir verisinin son indirilen kopyası (ham; doğrulaması `src/city3d/osmFetcher.ts`). */
+export function loadCachedCityData(): Promise<unknown> {
+  return readJson<unknown>(CITY3D_DATA_KEY, null);
+}
+
+export function saveCachedCityData(data: unknown): Promise<void> {
+  return writeJson(CITY3D_DATA_KEY, data);
+}

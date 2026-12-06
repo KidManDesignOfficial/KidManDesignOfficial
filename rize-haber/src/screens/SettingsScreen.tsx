@@ -17,6 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import appConfig from '../../app.json';
 
 import BackdropPicker from '../components/BackdropPicker';
+import { City3DModal } from '../components/City3DModal';
 import { Icon } from '../components/Icon';
 
 import LocationPicker from '../components/LocationPicker';
@@ -126,6 +127,7 @@ export default function SettingsScreen() {
   const { favorites, clearFavorites } = useFavorites();
   const systemReduced = useSystemReducedMotion();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [city3dOpen, setCity3dOpen] = useState(false);
   const defaultPlace = placeById(settings.weatherLocationId) ?? DISTRICT_PLACES[0];
   const styles = useMemo(
     () =>
@@ -405,6 +407,18 @@ export default function SettingsScreen() {
           </Card>
         </>
       ) : null}
+
+      <SectionTitle hint="Geliştirme aşamasındaki özellikler">Önizleme</SectionTitle>
+      <Card>
+        <Pressable onPress={() => setCity3dOpen(true)} accessibilityRole="button" accessibilityLabel="3B Rize şehir modelini aç">
+          <Text style={styles.rowLabel}>3B Rize (Faz 1)</Text>
+          <Text style={styles.rowHint}>
+            Rize Merkez’in OpenStreetMap binaları, yolları ve gerçek arazi yüksekliğiyle kurulan 3B modeli; gece/gündüz,
+            yağmur ve yamaç sisi. İlk açılışta internet gerekir.
+          </Text>
+        </Pressable>
+      </Card>
+      <City3DModal visible={city3dOpen} onClose={() => setCity3dOpen(false)} />
 
       <SectionTitle>Veriler</SectionTitle>
       <Card>

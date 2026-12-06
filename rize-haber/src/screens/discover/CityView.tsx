@@ -8,6 +8,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import { CityWebView, type CityWebViewHandle } from '../../city/CityWebView';
 import { cityHtml, type CityCommand, type CityMessage } from '../../city/cityPage';
+import { City3DModal } from '../../components/City3DModal';
 import { Icon, type IconName } from '../../components/Icon';
 import { PressableScale, useReducedMotion } from '../../components/motion';
 import { WEATHER_LOCATIONS } from '../../config';
@@ -53,7 +54,7 @@ function pageFor(night: boolean, orbit: boolean, density: 0 | 1 | 2): string {
 
 type Status = 'loading' | 'ready' | 'offline' | 'webgl';
 
-export default function CityView({ active }: { active: boolean }) {
+export default function CityView({ active: tabActive }: { active: boolean }) {
   const { colors, fs } = useTheme();
   const reduced = useReducedMotion();
   const web = useRef<CityWebViewHandle>(null);
@@ -63,6 +64,9 @@ export default function CityView({ active }: { active: boolean }) {
   const [density, setDensity] = useState<0 | 1 | 2>(1);
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  // "Gerçek 3B" tam ekran açıkken bu harita durur (iki WebGL sahnesi aynı anda çizilmez).
+  const [show3d, setShow3d] = useState(false);
+  const active = tabActive && !show3d;
 
   // Sayfa bir kez kurulur; sonraki değişiklikler komutla gider (harita yeniden yüklenmez).
   const [html, setHtml] = useState(() => pageFor(night, orbit, density));
@@ -198,6 +202,13 @@ export default function CityView({ active }: { active: boolean }) {
             />
             <ToolButton
               styles={styles}
+              icon="cube-outline"
+              label="Gerçek 3B"
+              hint="Rize Merkez'in gerçek arazi, bina ve yol verisinden kurulan 3B modelini tam ekran aç"
+              onPress={() => setShow3d(true)}
+            />
+            <ToolButton
+              styles={styles}
               icon={DENSITY[density].icon}
               label={DENSITY[density].label}
               hint="Trafik yoğunluğunu değiştir"
@@ -242,6 +253,7 @@ export default function CityView({ active }: { active: boolean }) {
           </PressableScale>
         </View>
       ) : null}
+      <City3DModal visible={show3d} onClose={() => setShow3d(false)} />
     </View>
   );
 }

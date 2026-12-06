@@ -43,3 +43,6 @@ yarn-error.*
 # Expo prebuild çıktısı (CNG: app.json'dan yeniden üretilir)
 /android
 /ios
+
+# 3B şehir verisinin ham indirmeleri (scripts/rize-city-data.py)
+.cache/
