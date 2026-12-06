@@ -1,5 +1,5 @@
 /**
- * Çay: yaş çay alım fiyatı, "Çay Hasadı" mini oyunu, hesaplayıcı, yıllara göre fiyatlar ve kaynaklar.
+ * Çay: yaş çay alım fiyatı, "Çay Hasadı" ve "Çay Bahçem" mini oyunları, hesaplayıcı, yıllara göre fiyatlar ve kaynaklar.
  * Arka planda sabah çay bahçesi sahnesi; içerik cam kartlardadır. Vitrin kartında buharı tüten
  * ince belli çay bardağı bulunur.
  */
@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { readCafeProgress } from '../cafe/cafePage';
+import { CafeGame } from '../components/CafeGame';
 import { HeroCard } from '../components/HeroCard';
 import { Icon } from '../components/Icon';
 import { TeaHarvestGame } from '../components/TeaHarvestGame';
@@ -17,7 +19,7 @@ import { Card, LinkRow, SectionTitle } from '../components/ui';
 import { formatDateTr, formatLira, formatNumber, parseKg, yearOverYearChange, type TeaData } from '../tea';
 import { BUNDLED_TEA_DATA, fetchRemoteTeaData, loadLocalTeaData } from '../teaData';
 import { sanitizeBest } from '../teaGame';
-import { loadTeaGameBest, saveTeaGameBest } from '../storage';
+import { loadCafeGame, loadTeaGameBest, saveTeaGameBest } from '../storage';
 import { TEA_GLASS as G } from '../teaScene';
 import { useTheme, tint } from '../theme';
 
@@ -37,9 +39,22 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
   const [gameMounted, setGameMounted] = useState(false);
   const [best, setBest] = useState(0);
 
+  // Kafe oyunu: kayıt her açılışta yeniden okunur (sayfa en yeni kaydı seçer).
+  const [cafe, setCafe] = useState<{ open: boolean; save: unknown } | null>(null);
+  const [cafeProgress, setCafeProgress] = useState<{ day: number; money: number } | null>(null);
+
   useEffect(() => {
     loadTeaGameBest().then((v) => setBest(sanitizeBest(v)));
+    loadCafeGame().then((v) => setCafeProgress(readCafeProgress(v)));
   }, []);
+
+  const openCafe = async () => {
+    pressFeedback();
+    const save = await loadCafeGame();
+    setCafe({ open: true, save });
+  };
+  const closeCafe = useCallback(() => setCafe((c) => (c ? { ...c, open: false } : c)), []);
+  const onCafeSave = useCallback((data: unknown) => setCafeProgress(readCafeProgress(data)), []);
 
   const openGame = () => {
     pressFeedback();
@@ -244,6 +259,37 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
           </Pressable>
         </Card>
 
+        <SectionTitle light hint="Mini oyun · kafe işletme">
+          Çay Bahçem
+        </SectionTitle>
+        <Card style={styles.card}>
+          <View style={styles.gameRow}>
+            <View style={styles.gameIcon}>
+              <Icon name="cafe-outline" size={26} color={tint(colors, G.accent)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.gameTitle}>Kendi çay bahçeni işlet</Text>
+              <Text style={styles.gameText}>
+                Yamaçların dibindeki bahçende ince belli çay, Rize simidi, Laz böreği ve muhlama ikram et; kazandıkça kafeni büyüt.
+              </Text>
+              {cafeProgress ? (
+                <Text style={styles.gameBest}>
+                  Gün {cafeProgress.day} · kasada {formatNumber(cafeProgress.money, 0)} TL
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          <Pressable
+            onPress={openCafe}
+            style={({ pressed }) => [styles.gameButton, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityLabel={cafeProgress ? 'Çay Bahçem oyununa devam et' : 'Çay Bahçem oyununu aç'}
+          >
+            <Icon name="play" size={17} color="#0E2A18" />
+            <Text style={styles.gameButtonText}>{cafeProgress ? 'Devam et' : 'Oyna'}</Text>
+          </Pressable>
+        </Card>
+
         <SectionTitle light hint="Teslim ettiğiniz yaş çayın tutarını hesaplayın">
           Hesaplayıcı
         </SectionTitle>
@@ -333,6 +379,7 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
       {gameMounted ? (
         <TeaHarvestGame visible={gameOpen && active} onClose={closeGame} pricePerKg={data.current.pricePerKg} best={best} onRecord={onRecord} />
       ) : null}
+      {cafe ? <CafeGame visible={cafe.open} save={cafe.save} onClose={closeCafe} onSave={onCafeSave} /> : null}
     </View>
   );
 }

@@ -140,6 +140,17 @@ export function saveTeaGameBest(kg: number): Promise<void> {
   return writeJson(TEA_GAME_BEST_KEY, kg);
 }
 
+const CAFE_GAME_KEY = 'rizehaber:cafeGame:v1';
+
+/** "Çay Bahçem" kafe oyununun kaydı (ham; doğrulaması oyun sayfasında `CafeEngine.sanitize`). */
+export function loadCafeGame(): Promise<unknown> {
+  return readJson<unknown>(CAFE_GAME_KEY, null);
+}
+
+export function saveCafeGame(value: unknown): Promise<void> {
+  return writeJson(CAFE_GAME_KEY, value);
+}
+
 export function loadPrayerAlertSettings(): Promise<unknown> {
   return readJson<unknown>(PRAYER_ALERTS_KEY, null);
 }
