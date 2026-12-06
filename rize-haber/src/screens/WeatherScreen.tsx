@@ -135,8 +135,10 @@ export default function WeatherScreen({
   const chromeHeader = chrome?.header ?? null;
   const chromeFooter = chrome?.footer ?? null;
 
+  // Yalnızca gök belli olunca bildirilir: başka bir yer seçilip veri yüklenirken başlık, sekme çubuğu
+  // ve Android gezinme çubuğu bir önceki göğün renginde kalır; açık renge sıçrayıp beyaz şerit oluşmaz.
   useEffect(() => {
-    onSkyColors?.(chromeHeader && chromeFooter ? { header: chromeHeader, footer: chromeFooter } : null);
+    if (chromeHeader && chromeFooter) onSkyColors?.({ header: chromeHeader, footer: chromeFooter });
   }, [chromeHeader, chromeFooter, onSkyColors]);
 
   const [soundOn, setSoundOn] = useRainSoundPreference();
