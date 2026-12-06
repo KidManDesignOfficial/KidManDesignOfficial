@@ -1,9 +1,6 @@
 <tr-TR>
-Rize Haber 1.22.1 🔔
+Rize Haber 1.23.0 🍃
+• Yeni: Çay Hasadı mini oyunu (Çay sekmesi). Parmağınla makası sürükle, taze filizleri kes; 60 saniyede kaç kilo toplarsın?
 • İmsakiye'ye Derepazarı, Güneysu ve Kalkandere eklendi; 12 ilçenin tamamı listede
 • Düzeltme: Hava Durumu'nda yer değiştirince alttaki gezinme çubuğunun beyaza dönmesi giderildi
-• Namaz vakti bildirimi: vakit girince sesli bildirim (İmsakiye sekmesi → Bildirim)
-• Hangi vakitlerde çalacağını siz seçersiniz; Ramazan’da sahur ve iftar bildirimi
-• Uygulamaya özel vakit tınısı ya da telefonun bildirim sesi
-• Uygulama kapalıyken ve internet yokken de çalar
 </tr-TR>

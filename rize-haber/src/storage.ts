@@ -129,6 +129,17 @@ export function saveCachedPrayerDays(district: string, data: unknown): Promise<v
 const PRAYER_ALERTS_KEY = 'rizehaber:prayerAlerts:v1';
 
 /** Vakit bildirimi ayarları (ham; `prayerAlerts.ts` → `sanitizeAlertSettings` ile okunur). */
+const TEA_GAME_BEST_KEY = 'rizehaber:teaGameBest:v1';
+
+/** Çay Hasadı oyununun en iyi skoru (kg; doğrulaması `teaGame.ts` → sanitizeBest). */
+export function loadTeaGameBest(): Promise<unknown> {
+  return readJson<unknown>(TEA_GAME_BEST_KEY, 0);
+}
+
+export function saveTeaGameBest(kg: number): Promise<void> {
+  return writeJson(TEA_GAME_BEST_KEY, kg);
+}
+
 export function loadPrayerAlertSettings(): Promise<unknown> {
   return readJson<unknown>(PRAYER_ALERTS_KEY, null);
 }

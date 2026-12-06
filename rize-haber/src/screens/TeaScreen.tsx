@@ -1,18 +1,23 @@
 /**
- * Çay: yaş çay alım fiyatı, hesaplayıcı, yıllara göre fiyatlar ve kaynaklar.
+ * Çay: yaş çay alım fiyatı, "Çay Hasadı" mini oyunu, hesaplayıcı, yıllara göre fiyatlar ve kaynaklar.
  * Arka planda sabah çay bahçesi sahnesi; içerik cam kartlardadır. Vitrin kartında buharı tüten
  * ince belli çay bardağı bulunur.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { HeroCard } from '../components/HeroCard';
+import { Icon } from '../components/Icon';
+import { TeaHarvestGame } from '../components/TeaHarvestGame';
+import { pressFeedback } from '../haptics';
 import { loopPhase, useLoopClock, useSceneStill, useScrollTopOnShow } from '../components/motion';
 import { TeaBackdrop, useTabChrome } from '../components/TabBackdrop';
 import { Card, LinkRow, SectionTitle } from '../components/ui';
 import { formatDateTr, formatLira, formatNumber, parseKg, yearOverYearChange, type TeaData } from '../tea';
 import { BUNDLED_TEA_DATA, fetchRemoteTeaData, loadLocalTeaData } from '../teaData';
+import { sanitizeBest } from '../teaGame';
+import { loadTeaGameBest, saveTeaGameBest } from '../storage';
 import { TEA_GLASS as G } from '../teaScene';
 import { useTheme, tint } from '../theme';
 
@@ -27,6 +32,25 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
   const [refreshing, setRefreshing] = useState(false);
   const [kgInput, setKgInput] = useState('');
   const controller = useRef<AbortController | null>(null);
+  // Oyun: ilk açılışta yüklenir, sonra kapanış animasyonu için bağlı kalır.
+  const [gameOpen, setGameOpen] = useState(false);
+  const [gameMounted, setGameMounted] = useState(false);
+  const [best, setBest] = useState(0);
+
+  useEffect(() => {
+    loadTeaGameBest().then((v) => setBest(sanitizeBest(v)));
+  }, []);
+
+  const openGame = () => {
+    pressFeedback();
+    setGameMounted(true);
+    setGameOpen(true);
+  };
+  const closeGame = useCallback(() => setGameOpen(false), []);
+  const onRecord = useCallback((kg: number) => {
+    setBest(kg);
+    saveTeaGameBest(kg);
+  }, []);
 
   const refresh = useCallback(async () => {
     controller.current?.abort();
@@ -118,6 +142,31 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
         bullet: { color: tint(colors, G.accent), fontSize: fs(14), fontWeight: '800' },
         body: { fontSize: fs(14), color: G.soft, lineHeight: fs(21), marginBottom: 4 },
         updated: { fontSize: fs(12), color: G.faint, textAlign: 'center', marginTop: 16 },
+        gameRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+        gameIcon: {
+          width: 52,
+          height: 52,
+          borderRadius: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: tint(colors, 'rgba(155,232,180,0.2)'),
+          borderWidth: 1,
+          borderColor: tint(colors, 'rgba(155,232,180,0.4)'),
+        },
+        gameTitle: { color: G.text, fontSize: fs(17), fontWeight: '800' },
+        gameText: { color: G.soft, fontSize: fs(13.5), lineHeight: fs(19), marginTop: 2 },
+        gameBest: { color: tint(colors, G.amber), fontSize: fs(13), fontWeight: '700', marginTop: 4 },
+        gameButton: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          minHeight: 46,
+          marginTop: 14,
+          borderRadius: 14,
+          backgroundColor: tint(colors, G.accent),
+        },
+        gameButtonText: { color: '#0E2A18', fontSize: fs(15.5), fontWeight: '900' },
       }),
     [colors, fs, chrome],
   );
@@ -169,6 +218,31 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
             {'\n'}İlan tarihi: {formatDateTr(data.current.announcedAt)}
           </Text>
         </HeroCard>
+
+        <SectionTitle light hint="Mini oyun · 60 saniye">
+          Çay Hasadı
+        </SectionTitle>
+        <Card style={styles.card}>
+          <View style={styles.gameRow}>
+            <View style={styles.gameIcon}>
+              <Icon name="cut-outline" size={26} color={tint(colors, G.accent)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.gameTitle}>Filizleri makasla kes</Text>
+              <Text style={styles.gameText}>Parmağını çay çalılarının üzerinde sürükle; taze filizi zamanında kes, sepeti doldur.</Text>
+              {best > 0 ? <Text style={styles.gameBest}>En iyi hasadın: {formatNumber(best, 1)} kg</Text> : null}
+            </View>
+          </View>
+          <Pressable
+            onPress={openGame}
+            style={({ pressed }) => [styles.gameButton, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Çay Hasadı oyununu aç"
+          >
+            <Icon name="play" size={17} color="#0E2A18" />
+            <Text style={styles.gameButtonText}>Oyna</Text>
+          </Pressable>
+        </Card>
 
         <SectionTitle light hint="Teslim ettiğiniz yaş çayın tutarını hesaplayın">
           Hesaplayıcı
@@ -256,6 +330,9 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
 
         <Text style={styles.updated}>Veri güncelleme tarihi: {formatDateTr(data.updatedAt)}</Text>
       </ScrollView>
+      {gameMounted ? (
+        <TeaHarvestGame visible={gameOpen && active} onClose={closeGame} pricePerKg={data.current.pricePerKg} best={best} onRecord={onRecord} />
+      ) : null}
     </View>
   );
 }
