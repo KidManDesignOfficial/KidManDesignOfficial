@@ -45,33 +45,45 @@ export type PrayerDistrict = {
   name: string;
   /** Diyanet sayfa adresindeki ad. */
   slug: string;
+  /**
+   * Diyanet'in ayrı hesaplamadığı ilçelerde vakitlerin alındığı ilçe (Derepazarı, Güneysu, Kalkandere:
+   * Diyanet bu ilçeler için Rize Merkez vaktini yayımlar; kaynaklar da birebir aynı vakti verir).
+   */
+  timesFrom?: string;
 };
 
 /**
- * Diyanet'in Rize'de ayrı vakit yayımladığı 9 yer (resmî listeyle doğrulanmıştır). Merkez başta,
- * diğerleri alfabetik. Derepazarı, Güneysu ve Kalkandere için Diyanet ayrı vakit yayımlamaz.
+ * Rize'nin 12 ilçesi: merkez başta, diğerleri alfabetik. Diyanet 9'u için ayrı vakit yayımlar (resmî
+ * listeyle doğrulanmıştır); Derepazarı, Güneysu ve Kalkandere'de Rize Merkez vakti geçerlidir.
  */
 export const PRAYER_DISTRICTS: readonly PrayerDistrict[] = [
   { id: '9799', name: 'Rize Merkez', slug: 'rize' },
   { id: '9791', name: 'Ardeşen', slug: 'ardesen' },
   { id: '9792', name: 'Çamlıhemşin', slug: 'camlihemsin' },
   { id: '9793', name: 'Çayeli', slug: 'cayeli' },
+  { id: '100108', name: 'Derepazarı', slug: 'derepazari', timesFrom: '9799' },
   { id: '9794', name: 'Fındıklı', slug: 'findikli' },
+  { id: '100109', name: 'Güneysu', slug: 'guneysu', timesFrom: '9799' },
   { id: '9795', name: 'Hemşin', slug: 'hemsin' },
   { id: '9796', name: 'İkizdere', slug: 'ikizdere' },
   { id: '9797', name: 'İyidere', slug: 'iyidere' },
+  { id: '100110', name: 'Kalkandere', slug: 'kalkandere', timesFrom: '9799' },
   { id: '9798', name: 'Pazar', slug: 'pazar' },
 ];
 export const DEFAULT_PRAYER_DISTRICT = '9799';
-/** Diyanet'in ayrı vakit yayımlamadığı ilçeler (ekranda açıklanır). */
-export const UNLISTED_DISTRICTS: readonly string[] = ['Derepazarı', 'Güneysu', 'Kalkandere'];
+
+/** Vakit verisinin okunduğu ilçe kimliği (gömülü veri, önbellek ve ağ). */
+export function timesId(d: PrayerDistrict): string {
+  return d.timesFrom ?? d.id;
+}
 
 export function prayerDistrict(id: string | null | undefined): PrayerDistrict {
   return PRAYER_DISTRICTS.find((d) => d.id === id) ?? PRAYER_DISTRICTS[0];
 }
 
 /** İlçenin Diyanet'teki resmî vakit sayfası. */
-export function diyanetUrl(d: PrayerDistrict): string {
+export function diyanetUrl(district: PrayerDistrict): string {
+  const d = prayerDistrict(timesId(district));
   return `https://namazvakitleri.diyanet.gov.tr/tr-TR/${d.id}/${d.slug}-icin-namaz-vakti`;
 }
 

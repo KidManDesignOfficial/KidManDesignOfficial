@@ -12,7 +12,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { prayerDistrict, trDate } from './prayer';
+import { prayerDistrict, timesId, trDate } from './prayer';
 import {
   ALERT_CHANNELS,
   ALERT_DATA_KIND,
@@ -103,7 +103,7 @@ async function doSync(districtId?: string): Promise<PrayerAlertStatus> {
   let planned: PlannedAlert[] = [];
   if (settings.enabled && permission) {
     const district = prayerDistrict(districtId ?? (await loadSettings()).prayerDistrictId);
-    const days = await loadPrayerDays(district.id);
+    const days = await loadPrayerDays(timesId(district));
     const now = Date.now();
     // iOS'ta bekleyen bildirim sınırı 64'tür (maç hatırlatmalarına da yer kalsın).
     planned = planAlerts(days, settings, district, now, trDate(now), { exact, max: Platform.OS === 'ios' ? 48 : Infinity });

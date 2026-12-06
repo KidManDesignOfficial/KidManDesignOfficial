@@ -1,7 +1,7 @@
 /**
  * İmsakiye: Diyanet'in Rize için yayımladığı resmî namaz vakitleri.
  *
- * - Üstte ilçe seçimi (Diyanet'in ayrı vakit yayımladığı 9 yer; seçim kalıcıdır).
+ * - Üstte ilçe seçimi (Rize'nin 12 ilçesi; Derepazarı, Güneysu ve Kalkandere'de Rize Merkez vakti; seçim kalıcıdır).
  * - Vitrin kartında sıradaki vakte saniye saniye geri sayım ve iki vakit arasındaki ilerleme;
  *   Ramazan'da "İftara kalan" / "Sahurun bitmesine kalan", bayram ve arefe günleri etiketlenir.
  * - Bugünün altı vakti: içinde bulunulan vakit vurgulu, geçmişler sönük.
@@ -27,9 +27,9 @@ import {
   PRAYER_DISTRICTS,
   PRAYER_KEYS,
   PRAYER_NAMES,
-  UNLISTED_DISTRICTS,
   countdownLabel,
   diyanetUrl,
+  timesId,
   formatClock,
   formatCountdown,
   formatDateLong,
@@ -97,7 +97,8 @@ export default function PrayerScreen({
   const appActive = useAppActive();
   const running = active && appActive;
   const district = prayerDistrict(settings.prayerDistrictId);
-  const { days, refreshing, error, savedAt, refresh } = usePrayerTimes(district.id, running);
+  const source = prayerDistrict(timesId(district));
+  const { days, refreshing, error, savedAt, refresh } = usePrayerTimes(timesId(district), running);
 
   // Ekran 30 sn'de bir, vakit girdiği anda da (geri sayım sıfırlanınca) yeniden hesaplanır.
   const [now, bump] = useNow(running, 30_000);
@@ -374,7 +375,7 @@ export default function PrayerScreen({
           ) : null}
 
           <View onLayout={(e) => (tableY.current = e.nativeEvent.layout.y)}>
-            <SectionTitle light hint={`${district.name} · Diyanet İşleri Başkanlığı`}>
+            <SectionTitle light hint={source.id === district.id ? `${district.name} · Diyanet İşleri Başkanlığı` : `${district.name} · ${source.name} vakti (Diyanet)`}>
               İmsakiye
             </SectionTitle>
           </View>
@@ -423,15 +424,13 @@ export default function PrayerScreen({
           <SectionTitle light>Kaynak</SectionTitle>
           <Card style={styles.card}>
             <Text style={styles.info}>
-              Vakitler, Diyanet İşleri Başkanlığı’nın {district.name} için yayımladığı resmî vakitlerdir. Uygulamada kayıtlı
-              olduğu için internet olmadan da görünür.
-            </Text>
-            <Text style={styles.info}>
-              Diyanet, {UNLISTED_DISTRICTS.join(', ').replace(/, ([^,]*)$/, ' ve $1')} için ayrı vakit yayımlamıyor; bu ilçelerde
-              Rize Merkez’i ya da size en yakın ilçeyi seçebilirsiniz.
+              {source.id === district.id
+                ? `Vakitler, Diyanet İşleri Başkanlığı’nın ${district.name} için yayımladığı resmî vakitlerdir.`
+                : `Diyanet, ${district.name} için ayrı vakit hesaplamaz; ilçede ${source.name} vakitleri geçerlidir ve burada onlar gösterilir.`}{' '}
+              Uygulamada kayıtlı olduğu için internet olmadan da görünür.
             </Text>
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
-            <LinkRow glass label={`Diyanet’te ${district.name} vakitleri`} url={diyanetUrl(district)} />
+            <LinkRow glass label={`Diyanet’te ${source.name} vakitleri`} url={diyanetUrl(district)} />
           </Card>
 
           <Text style={styles.status}>

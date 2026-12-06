@@ -27,7 +27,8 @@ import sys
 import time
 import urllib.request
 
-# Diyanet'in Rize için vakit yayımladığı 9 yer (Derepazarı, Güneysu ve Kalkandere için ayrı vakit yayımlanmaz).
+# Diyanet'in Rize için ayrı vakit yayımladığı 9 yer. Derepazarı, Güneysu ve Kalkandere'de Rize Merkez vakti
+# geçerlidir; uygulama bu ilçelerde merkezin verisini kullanır (src/prayer.ts → timesFrom).
 DISTRICTS = ['9799', '9791', '9792', '9793', '9794', '9795', '9796', '9797', '9798']
 KEYS = ['imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi']
 EMUSHAF_KEYS = ['Imsak', 'Gunes', 'Ogle', 'Ikindi', 'Aksam', 'Yatsi']

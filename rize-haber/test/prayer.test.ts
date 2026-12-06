@@ -7,13 +7,13 @@ import { WEATHER_LOCATIONS } from '../src/config.ts';
 import {
   DEFAULT_PRAYER_DISTRICT,
   PRAYER_DISTRICTS,
-  UNLISTED_DISTRICTS,
   addDays,
   countdownLabel,
   covers,
   daysBetween,
   deserializeDays,
   diyanetUrl,
+  timesId,
   epochOf,
   formatClock,
   formatCountdown,
@@ -50,19 +50,39 @@ const RIZE = mergeDays(parseBundle(BUNDLE, '9799'));
 const tr = (date: string, hhmm: string, sec = 0) => epochOf(date, parseClock(hhmm)!) + sec * 1000;
 const clocks = (d: PrayerDay | undefined) => d?.times.map(formatClock).join(' ');
 
-test('ilçeler: Diyanet kimlikleri benzersiz; listedekiler + açıklananlar Rize’nin 12 ilçesinin tamamı', () => {
+test('ilçeler: kimlikler benzersiz; liste Rize’nin 12 ilçesinin tamamı', () => {
   assert.equal(new Set(PRAYER_DISTRICTS.map((d) => d.id)).size, PRAYER_DISTRICTS.length);
+  assert.equal(PRAYER_DISTRICTS.length, 12);
   assert.equal(PRAYER_DISTRICTS[0].id, DEFAULT_PRAYER_DISTRICT);
   const fold = (s: string) => s.replace(/^Rize /, '');
-  const ours = new Set([...PRAYER_DISTRICTS.map((d) => fold(d.name)), ...UNLISTED_DISTRICTS]);
+  const ours = new Set(PRAYER_DISTRICTS.map((d) => fold(d.name)));
   const all = new Set(WEATHER_LOCATIONS.filter((l) => l.id !== 'ayder').map((l) => fold(l.name)));
   assert.deepEqual(ours, all);
   assert.equal(prayerDistrict('yok').id, DEFAULT_PRAYER_DISTRICT);
   assert.equal(diyanetUrl(prayerDistrict('9794')), 'https://namazvakitleri.diyanet.gov.tr/tr-TR/9794/findikli-icin-namaz-vakti');
+  // Alfabetik (merkezden sonra).
+  const rest = PRAYER_DISTRICTS.slice(1).map((d) => d.name);
+  assert.deepEqual(rest, [...rest].sort((a, b) => a.localeCompare(b, 'tr')));
+});
+
+test('ilçeler: Derepazarı, Güneysu ve Kalkandere Rize Merkez vaktini kullanır', () => {
+  for (const name of ['Derepazarı', 'Güneysu', 'Kalkandere']) {
+    const d = PRAYER_DISTRICTS.find((x) => x.name === name)!;
+    assert.ok(d, name);
+    assert.equal(timesId(d), DEFAULT_PRAYER_DISTRICT, name);
+    assert.equal(prayerDistrict(d.id).name, name, 'seçim korunur');
+    assert.equal(diyanetUrl(d), 'https://namazvakitleri.diyanet.gov.tr/tr-TR/9799/rize-icin-namaz-vakti');
+    assert.equal(clocks(parseBundle(BUNDLE, timesId(d))[5]), clocks(parseBundle(BUNDLE, '9799')[5]));
+  }
+  // Ayrı vakit yayımlanan ilçeler kendi verisini kullanır; zincirleme yönlendirme yoktur.
+  for (const d of PRAYER_DISTRICTS) {
+    if (!d.timesFrom) assert.equal(timesId(d), d.id);
+    else assert.equal(prayerDistrict(d.timesFrom).timesFrom, undefined);
+  }
 });
 
 test('gömülü veri: 9 ilçe, boşluksuz ardışık günler, Aralık 2026 – Aralık 2027', () => {
-  for (const d of PRAYER_DISTRICTS) {
+  for (const d of PRAYER_DISTRICTS.filter((x) => !x.timesFrom)) {
     const days = parseBundle(BUNDLE, d.id);
     assert.equal(days.length, 396, d.name);
     assert.equal(days[0].date, '2026-12-01');
