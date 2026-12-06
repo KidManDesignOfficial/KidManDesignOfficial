@@ -665,6 +665,9 @@ def main() -> None:
                                                      hw != 'trunk') else -1 if ow == '-1' else 0
         if hw == 'trunk' and ow is None:
             oneway = 0
+        # OSM: dönel kavşak (junction=roundabout/circular) etiketsiz de tek yöndür; çizgi yönü akış yönüdür.
+        if tags.get('junction') in ('roundabout', 'circular') and ow not in ('no', '-1'):
+            oneway = 1
         bridge = max(1, layer) if tags.get('bridge') and tags.get('bridge') != 'no' else 0
         for part in clip_polyline(pts, XMIN, YMIN, XMAX, YMAX):
             if len(part) >= 2:

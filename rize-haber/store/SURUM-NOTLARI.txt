@@ -1,7 +1,7 @@
 <tr-TR>
-Rize Haber 1.27.0 🏙️
-• Önizleme: 3B Rize (Ayarlar → Önizleme). Rize Merkez, OpenStreetMap’teki 3.158 bina, gerçek yollar, kaldırımlar, köprüler ve gerçek arazi yüksekliğiyle 3B kuruldu.
-• Güneş Rize’nin gerçek konumuna göre doğup batar; gece pencereler ve sokak lambaları yanar.
-• Yağmur ve yamaç sisi açılıp kapatılabilir; saat kaydırılabilir.
-• İlk açılışta internet gerekir.
+Rize Haber 1.28.0 🚦
+• 3B Rize’ye trafik geldi (Ayarlar → Önizleme): gerçek yollarda şerit takip eden, ışıkta duran, sinyal veren araçlar; gece farlar yanar.
+• Yayalar kaldırımlarda yürür, yaya geçidinde yeşil ışığı bekler; yağmurda şemsiye açar.
+• Yoğunluk saate göre değişir (sabah ve akşam zirvesi).
+• Trafik düğmesiyle kapatılabilir.
 </tr-TR>

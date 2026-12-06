@@ -1,5 +1,5 @@
 /**
- * 3B Rize — ana sahne (Faz 1): three.js sahnesi, 45° eğik kuş bakışı kamera (kaydır / yakınlaştır / döndür),
+ * 3B Rize — ana sahne: three.js sahnesi, 45° eğik kuş bakışı kamera (kaydır / yakınlaştır / döndür),
  * malzemeler (cephe atlası + gece pencere ışıkları, kiremit, asfalt, parke taşı), su ve gökyüzü gölgelendiricileri,
  * gerçek güneş konumlu gece-gündüz döngüsü, dinamik gölgeler, sokak lambaları, yağmur ve yamaç sisi.
  *
@@ -9,13 +9,17 @@
  * kaya, lamba, bank ve çay fidanları `InstancedMesh` ile tek çizim çağrısıdır. Kare süresi ölçülür, gerekirse
  * çözünürlük ve gölge kalitesi kendiliğinden düşürülür.
  *
- * Faz 2 (onaydan sonra): trafik ışıkları, araç trafiği (IDM, şerit değiştirme), yaya ağı ve yayalar.
+ * Faz 2: trafik ışıkları, araç trafiği (IDM, şerit değiştirme, Bezier dönüşler; `trafficSim`), kaldırım ve geçit
+ * ağında yayalar (`pedestrianSim`), araç/yaya/ışık çizimi (`trafficRender`).
  */
 import { BUILDING_BUILDER_JS } from './buildingBuilder.ts';
 import { DAY_NIGHT_JS } from './dayNightCycle.ts';
 import { DEM_TERRAIN_JS } from './demTerrain.ts';
 import { LANDSCAPE_BUILDER_JS } from './landscapeBuilder.ts';
+import { PEDESTRIAN_SIM_JS } from './pedestrianSim.ts';
 import { ROAD_BUILDER_JS } from './roadAndSidewalkBuilder.ts';
+import { TRAFFIC_RENDER_JS } from './trafficRender.ts';
+import { TRAFFIC_SIM_JS } from './trafficSim.ts';
 
 export const THREE_VERSION = '0.186.1';
 export const THREE_URL = `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/build/three.module.js`;
@@ -42,6 +46,7 @@ export const CITY3D_PAGE_JS = String.raw`
   var view = { tx: 0, tz: 0, ty: 0, dist: 780, yaw: Math.PI * 0.92, pitch: 45 * Math.PI / 180 };
   var quality = { dpr: Math.min(window.devicePixelRatio || 1, 1.75), shadow: 2048, shadows: true };
   var frameTimes = [], adapted = 0, insetsTop = 0, insetsBottom = 0;
+  var net = null, peds = null, traffic = null, trafficOn = true, lastState = null;
 
   function post(m) {
     try {
@@ -376,7 +381,8 @@ export const CITY3D_PAGE_JS = String.raw`
     var asph = noiseTexture(128, 150, 70), pav = noiseTexture(128, 205, 40, 'pavers');
     addTiled(roadRes.asphalt, new THREE.MeshLambertMaterial({ vertexColors: true, map: asph, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), { order: 1 });
     addTiled(roadRes.paving, new THREE.MeshLambertMaterial({ vertexColors: true, map: pav, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), { order: 1 });
-    addTiled(roadRes.marks, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { order: 2, lod: 1400 });
+    var markMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    addTiled(roadRes.marks, markMat, { order: 2, lod: 1400 });
     addTiled(roadRes.concrete, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { cast: true });
 
     progress('Ağaçlar, kıyı ve sokak lambaları…', 0.8); await wait();
@@ -429,6 +435,17 @@ export const CITY3D_PAGE_JS = String.raw`
       var legs = new THREE.BoxGeometry(1.5, 0.45, 0.35); legs.translate(0, 0.22, 0);
       addInstancedTiled(merge([seat, back, legs]), new THREE.MeshLambertMaterial({ color: 0x7a5a3c }), roadRes.benches, xyT, function (b, p, e, s) { p.set(b[0], b[1], -b[2]); e.set(0, b[3] - Math.PI / 2, 0); s.set(1, 1, 1); }, null, { lod: 700 });
     }
+
+    // Trafik ağı (OSM yollarından şeritler, kavşak bağlantıları, ışıklar, geçitler) ve yaya ağı.
+    progress('Trafik ağı, ışıklar ve yayalar…', 0.9); await wait();
+    var big = quality.dpr >= 1.25;
+    net = TrafficSim.build(D, T, roadRes.info, { pool: big ? 480 : 320, seed: 1 });
+    peds = PedestrianSim.build(D, T, roadRes.info, net, { pool: big ? 600 : 420, seed: 7 });
+    peds.focus = [HOME_XY[0], HOME_XY[1]]; net.focus = [HOME_XY[0], HOME_XY[1]];
+    addTiled(TrafficSim.decor(net), markMat, { order: 2, lod: 1400 });
+    traffic = TrafficRender.create(THREE, scene, T, net, peds, {});
+    var hour0 = DayNight.localMinutes(simMs) / 60;
+    TrafficSim.fill(net, hour0); PedestrianSim.fill(peds, hour0, weather.rain);
 
     // Yamaç sisi bulutları (yalnızca sis açıkken): yüksek yamaçlarda yumuşak bulut kümeleri.
     var fogTex = radialTexture('rgba(240,242,245,0.85)', 'rgba(240,242,245,0)');
@@ -515,6 +532,7 @@ export const CITY3D_PAGE_JS = String.raw`
   function updateSky(dt) {
     var pos = DayNight.sunPosition(simMs, D.origin[0], D.origin[1]), v = DayNight.sunVector(pos), mins = DayNight.localMinutes(simMs);
     var s = DayNight.state(pos.alt, mins, weather);
+    lastState = s;
     sunVec.set(v[0], v[1], v[2]);
     // Güneş ufkun altındayken ay ışığı gibi zayıf mavi ışık aynı yönden değil, tepeden gelir.
     var lightDir = pos.alt > -1 ? sunVec : new THREE.Vector3(0.3, 1, 0.2).normalize();
@@ -571,6 +589,7 @@ export const CITY3D_PAGE_JS = String.raw`
     applyView();
     updateLod();
     updateSky(dt);
+    if (traffic && trafficOn) traffic.update(dt, { hour: DayNight.localMinutes(simMs) / 60, rain: weather.rain, night: lastState ? lastState.night : 0, camDist: view.dist, focus: [view.tx, -view.tz] });
     renderer.render(scene, camera);
     adapt(dt);
     raf = requestAnimationFrame(frame);
@@ -602,19 +621,30 @@ export const CITY3D_PAGE_JS = String.raw`
       var b = $(id); b.onclick = function () { weather[key] = !weather[key]; b.classList.toggle('on', weather[key]); b.setAttribute('aria-pressed', String(weather[key])); };
     }
     toggle('rain', 'rain'); toggle('fog', 'fog');
+    var tb = $('traffic');
+    tb.onclick = function () {
+      trafficOn = !trafficOn; traffic.setEnabled(trafficOn);
+      if (trafficOn) PedestrianSim.fill(peds, DayNight.localMinutes(simMs) / 60, weather.rain);
+      tb.classList.toggle('on', trafficOn); tb.setAttribute('aria-pressed', String(trafficOn));
+    };
     $('north').onclick = function () { view.yaw = Math.PI * 0.92; view.pitch = 45 * Math.PI / 180; view.dist = 780; view.tx = HOME[0]; view.tz = HOME[1]; vel.x = vel.z = 0; };
     $('info').onclick = function () { $('sheet').classList.toggle('open'); };
     $('sheetClose').onclick = function () { $('sheet').classList.remove('open'); };
-    var st = D.stats;
+    var st = D.stats, tst = traffic.stats();
     $('facts').innerHTML =
       '<li><b>' + st.buildings.toLocaleString('tr-TR') + '</b> bina — OpenStreetMap ayak izleriyle birebir; ' + st.levelsKnown + ' binanın kat sayısı OSM\'den, diğerlerininki türü ve taban alanından <b>tahmini</b>.</li>' +
       '<li><b>' + st.roads + '</b> yol parçası (OSM sınıfına göre genişlik ve kaldırım), merdivenli ara sokaklar ve köprüler.</li>' +
       '<li>Arazi: AWS Terrain Tiles, 10 m ızgara; kıyı çizgisi OSM.</li>' +
       '<li>Ağaçlar yalnızca bina/yol olmayan yeşil alanlara yerleştirilir (OSM\'de tek tek işaretli değil).</li>' +
       '<li>Güneş Rize\'nin gerçek konumuna ve saatine göre doğar ve batar.</li>' +
-      '<li>Veri tarihi: ' + D.generated + ' · Faz 2\'de trafik, trafik ışıkları ve yayalar eklenecek.</li>';
+      '<li><b>' + tst.signals + '</b> ışıklı kavşak: OSM\'de bölgede ' + net.osmSignals + ' trafik ışığı işaretli; diğerleri ana yolların kesiştiği kavşaklara kural tabanlı <b>tahmini</b> yerleştirildi. Işık döngüsü canlandırmadır.</li>' +
+      '<li>Araçlar OSM yollarındaki şeritlerde sağdan akar, tek yön ve dönel kavşak yönüne uyar; hızlanma/fren IDM modeliyle, şerit değiştirme ve sinyal kurallıdır. Hız: yerleşim yeri sınırı 50 km/s (OSM\'de hız etiketi neredeyse yok).</li>' +
+      '<li>Yayalar kaldırımlarda, yaya yollarında ve geçitlerde yürür; ışıklı geçitte kendi yönü kırmızıyken, diğerlerinde araç yaklaşmıyorken geçer. Araç ve yaya sayısı saate ve yağmura göre değişir; tek tek gerçek kişi/araçlar değildir.</li>' +
+      '<li>Veri tarihi: ' + D.generated + '</li>';
   }
   var HOME = [0, 0];
+  // Rize Meydanı (başlangıç görünümü), yerel metre: x doğu, y kuzey.
+  var HOME_XY = [(40.5195 - D.origin[1]) * 84134.4, (41.0245 - D.origin[0]) * 111055.9];
 
   window.city3dCmd = function (c) {
     if (!c || typeof c !== 'object') return;
@@ -653,7 +683,7 @@ export const CITY3D_PAGE_JS = String.raw`
       sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMaterial()); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
       var ms = await build();
       // Başlangıç: Rize Meydanı, denizden yamaçlara bakış.
-      var o = D.origin, mx = (40.5195 - o[1]) * 84134.4, my = (41.0245 - o[0]) * 111055.9;
+      var mx = HOME_XY[0], my = HOME_XY[1];
       HOME = [mx, -my]; view.tx = mx; view.tz = -my; view.ty = Math.max(0, T.at(mx, my));
       if (OPT.reduced) speedIdx = 1;
       ui(); applyView();
@@ -664,7 +694,8 @@ export const CITY3D_PAGE_JS = String.raw`
       window.addEventListener('resize', function () { camera.aspect = window.innerWidth / window.innerHeight; renderer.setSize(window.innerWidth, window.innerHeight); applyView(); });
       $('load').classList.add('gone');
       if (OPT.debug) window.__city3d = { view: view, weather: weather, quality: quality, setTime: function (ms) { simMs = ms; }, setSpeed: function (i) { speedIdx = i; },
-        info: function () { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shadow: sun.castShadow, dpr: renderer.getPixelRatio() }; } };
+        net: net, peds: peds, traffic: traffic, scene: scene, camera: camera,
+        info: function () { var ts = traffic.stats(); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shadow: sun.castShadow, dpr: renderer.getPixelRatio(), vehicles: ts.vehicles, people: ts.people }; } };
       post({ type: 'ready', buildings: D.stats.buildings, roads: D.stats.roads, ms: ms });
       loop();
     } catch (e) {
@@ -697,7 +728,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer}
 #clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;padding:10px 12px}
 #bottom{position:fixed;left:12px;right:12px;bottom:calc(var(--bottom) + 10px);display:flex;flex-direction:column;gap:8px}
 #row{display:flex;gap:8px;flex-wrap:wrap}
-.tb{height:40px;padding:0 13px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.tb{height:40px;padding:0 12px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
 .tb.on{background:rgba(42,120,200,.85)}
 #slider{padding:8px 12px;display:flex;align-items:center;gap:10px}
 #slider label{font-size:12px;opacity:.85;white-space:nowrap}
@@ -725,7 +756,7 @@ const BODY = `
 <div id="stage"></div>
 <div id="top">
   <button id="close" class="pill ib" aria-label="Kapat">✕</button>
-  <div id="title" class="pill"><b>3B Rize</b><span>Gerçek harita verisi · Faz 1</span></div>
+  <div id="title" class="pill"><b>3B Rize</b><span>Gerçek harita verisi · trafik ve yayalar</span></div>
   <div id="clock" class="pill" aria-live="off">--:--</div>
   <button id="info" class="pill ib" aria-label="Veri ve yöntem bilgisi">ⓘ</button>
 </div>
@@ -734,8 +765,9 @@ const BODY = `
   <div id="row">
     <button id="speed" class="pill tb">×120</button>
     <button id="rain" class="pill tb" aria-pressed="false">🌧 Yağmur</button>
-    <button id="fog" class="pill tb" aria-pressed="false">🌫 Yamaç sisi</button>
-    <button id="north" class="pill tb" aria-label="Görünümü sıfırla">⌖ Meydan</button>
+    <button id="fog" class="pill tb" aria-pressed="false" aria-label="Yamaç sisi">🌫 Sis</button>
+    <button id="traffic" class="pill tb on" aria-pressed="true" aria-label="Trafik ve yayalar">🚦 Trafik</button>
+    <button id="north" class="pill tb" aria-label="Görünümü sıfırla: Meydan">⌖</button>
   </div>
   <div id="slider" class="pill"><label for="time">Saat</label><input id="time" type="range" min="0" max="1439" step="1" value="720"></div>
   <div id="attr" class="pill">© OpenStreetMap katkıda bulunanlar (ODbL) · Arazi: AWS Terrain Tiles · three.js</div>
@@ -771,6 +803,9 @@ export function city3dHtml({ data, reduced = false, threeUrl = THREE_URL, debug 
     BUILDING_BUILDER_JS +
     ROAD_BUILDER_JS +
     LANDSCAPE_BUILDER_JS +
+    TRAFFIC_SIM_JS +
+    PEDESTRIAN_SIM_JS +
+    TRAFFIC_RENDER_JS +
     DAY_NIGHT_JS +
     CITY3D_PAGE_JS +
     '</script></body></html>'

@@ -411,10 +411,10 @@ export default function SettingsScreen() {
       <SectionTitle hint="Geliştirme aşamasındaki özellikler">Önizleme</SectionTitle>
       <Card>
         <Pressable onPress={() => setCity3dOpen(true)} accessibilityRole="button" accessibilityLabel="3B Rize şehir modelini aç">
-          <Text style={styles.rowLabel}>3B Rize (Faz 1)</Text>
+          <Text style={styles.rowLabel}>3B Rize</Text>
           <Text style={styles.rowHint}>
-            Rize Merkez’in OpenStreetMap binaları, yolları ve gerçek arazi yüksekliğiyle kurulan 3B modeli; gece/gündüz,
-            yağmur ve yamaç sisi. İlk açılışta internet gerekir.
+            Rize Merkez’in OpenStreetMap binaları, yolları ve gerçek arazi yüksekliğiyle kurulan 3B modeli; trafik
+            ışıkları, akan araçlar ve yayalar, gece/gündüz, yağmur ve yamaç sisi. İlk açılışta internet gerekir.
           </Text>
         </Pressable>
       </Card>

@@ -8,14 +8,18 @@ import { DAY_NIGHT_JS } from '../src/city3d/dayNightCycle.ts';
 import { DEM_TERRAIN_JS } from '../src/city3d/demTerrain.ts';
 import { LANDSCAPE_BUILDER_JS } from '../src/city3d/landscapeBuilder.ts';
 import { CITY3D_PAGE_JS, THREE_URL, city3dHtml } from '../src/city3d/mainScene.ts';
+import { PEDESTRIAN_SIM_JS } from '../src/city3d/pedestrianSim.ts';
 import { ROAD_BUILDER_JS } from '../src/city3d/roadAndSidewalkBuilder.ts';
+import { TRAFFIC_RENDER_JS } from '../src/city3d/trafficRender.ts';
+import { TRAFFIC_SIM_JS } from '../src/city3d/trafficSim.ts';
 
 const RAW = JSON.parse(readFileSync(new URL('../data/rize-sehir-3b.json', import.meta.url), 'utf8'));
 const DATA = parseCityData(RAW) as CityData;
 
 type Any = any;
 const M: Any = new Function(
-  DEM_TERRAIN_JS + BUILDING_BUILDER_JS + ROAD_BUILDER_JS + LANDSCAPE_BUILDER_JS + DAY_NIGHT_JS + '; return { DemTerrain, BuildingBuilder, RoadBuilder, LandscapeBuilder, DayNight };',
+  DEM_TERRAIN_JS + BUILDING_BUILDER_JS + ROAD_BUILDER_JS + LANDSCAPE_BUILDER_JS + DAY_NIGHT_JS + TRAFFIC_SIM_JS + PEDESTRIAN_SIM_JS +
+    '; return { DemTerrain, BuildingBuilder, RoadBuilder, LandscapeBuilder, DayNight, TrafficSim, PedestrianSim };',
 )();
 const T: Any = M.DemTerrain.create(DATA.dem, DATA.size);
 const BUILT: Any = M.BuildingBuilder.build(DATA, T);
@@ -251,7 +255,7 @@ test('gece-gündüz: Rize için gerçek gün doğumu/batımı ve ışık durumu'
 });
 
 test('sayfa: gömülebilir, sabit three.js sürümü, atıflar ve kaçış', () => {
-  for (const js of [DEM_TERRAIN_JS, BUILDING_BUILDER_JS, ROAD_BUILDER_JS, LANDSCAPE_BUILDER_JS, DAY_NIGHT_JS, CITY3D_PAGE_JS]) {
+  for (const js of [DEM_TERRAIN_JS, BUILDING_BUILDER_JS, ROAD_BUILDER_JS, LANDSCAPE_BUILDER_JS, DAY_NIGHT_JS, TRAFFIC_SIM_JS, PEDESTRIAN_SIM_JS, TRAFFIC_RENDER_JS, CITY3D_PAGE_JS]) {
     assert.ok(!js.includes('`') && !js.includes('${'), 'metin şablonu içermez');
     assert.doesNotThrow(() => new Function(js));
   }
@@ -262,7 +266,87 @@ test('sayfa: gömülebilir, sabit three.js sürümü, atıflar ve kaçış', () 
   assert.ok(html.includes('© OpenStreetMap katkıda bulunanlar'));
   assert.ok(html.includes('AWS Terrain Tiles'));
   assert.ok(html.includes('window.city3dCmd'));
+  for (const mod of ['var TrafficSim', 'var PedestrianSim', 'var TrafficRender']) assert.ok(html.includes(mod), mod);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(scripts.length, 2);
   for (const s of scripts) assert.doesNotThrow(() => new Function(s));
+});
+
+// ------------------------------------------------------------------ Faz 2: trafik ve yayalar
+const TS: Any = M.TrafficSim;
+const NET: Any = TS.build(DATA, T, ROADS.info, { pool: 200, seed: 1 });
+const PS: Any = M.PedestrianSim.build(DATA, T, ROADS.info, NET, { pool: 150, seed: 7 });
+
+test('trafik ağı: şeritler, bağlantılar, sinyaller ve geçitler gerçek yol verisinden', () => {
+  assert.ok(NET.lanes.length > 1000 && NET.conns.length > 1500, `şerit ${NET.lanes.length} bağlantı ${NET.conns.length}`);
+  assert.ok(NET.ctrls.length >= 5 && NET.heads.length >= NET.ctrls.length * 2);
+  assert.ok(NET.crossings.length > 500);
+  for (const L of NET.lanes) {
+    assert.ok(L.path.len > 0 && Number.isFinite(L.path.len));
+    for (const id of L.conns) assert.equal(NET.conns[id].from, L.id);
+  }
+  for (const C of NET.conns) {
+    const a = NET.lanes[C.from].path.pts.at(-1), b = C.path.pts[0];
+    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5, 'bağlantı şerit sonundan başlar');
+    const e = C.path.pts.at(-1), f = NET.lanes[C.to].path.pts[0];
+    assert.ok(Math.hypot(e[0] - f[0], e[1] - f[1]) < 0.5, 'bağlantı hedef şeridin başına varır');
+  }
+});
+
+test('trafik ağı: sağdan akış — çift yönlü yolda şeritler gidiş yönünün sağında', () => {
+  let right = 0, total = 0;
+  for (const L of NET.lanes) {
+    const E = NET.edges[L.edge];
+    if (E.oneway || L.path.pts.length < 2) continue;
+    const p = L.path.pts, m = Math.floor(p.length / 2), q = p[Math.max(0, m - 1)], r = p[Math.min(p.length - 1, m + 1)] === q ? p[m] : p[Math.min(p.length - 1, m + 1)];
+    const dx = r[0] - q[0], dy = r[1] - q[1];
+    let best = Infinity, cx = 0, cy = 0;
+    for (const c of E.path.pts) { const d = Math.hypot(c[0] - p[m][0], c[1] - p[m][1]); if (d < best) { best = d; cx = c[0]; cy = c[1]; } }
+    const cross = dx * (p[m][1] - cy) - dy * (p[m][0] - cx);
+    total++; if (cross < 0) right++;
+  }
+  assert.ok(total > 300 && right / total > 0.97, `${right}/${total}`);
+});
+
+test('sinyaller: iki faz aynı anda yeşil olmaz, yaya süresi yalnız karşı fazda', () => {
+  for (const c of NET.ctrls) {
+    for (let t = 0; t < c.cycle * 2; t += 0.5) {
+      const a = TS.signal(c, 0, t), b = TS.signal(c, 1, t);
+      assert.ok(!(a !== 'R' && b !== 'R'), `denetleyici ${c.id} t=${t}: ${a}/${b}`);
+      if (TS.walkLeft(c, 0, t) > 0) assert.equal(a, 'R');
+      if (TS.walkLeft(c, 1, t) > 0) assert.equal(b, 'R');
+    }
+  }
+  assert.equal(NET.osmSignals, 1, 'OSM’deki trafik ışığı sayısı');
+});
+
+test('simülasyon: araçlar ve yayalar sonlu, geçit sayaçları tutarlı', () => {
+  NET.focus = [42, 111]; PS.focus = NET.focus;
+  TS.fill(NET, 8.5, false); M.PedestrianSim.fill(PS, 8.5, false);
+  assert.ok(NET.active > 50);
+  const o: Any = {};
+  for (let i = 0; i < 1200; i++) {
+    TS.step(NET, 0.05, { hour: 8.5 });
+    M.PedestrianSim.step(PS, 0.05, { hour: 8.5 });
+  }
+  let n = 0;
+  for (const v of NET.veh) {
+    if (!v.active) continue;
+    TS.pose(NET, v, 0.05, o); n++;
+    for (const k of ['x', 'y', 'h']) assert.ok(Number.isFinite(o[k]), `araç ${v.id} ${k}`);
+    assert.ok(v.v >= 0 && v.v < 25, `hız ${v.v}`);
+  }
+  assert.equal(n, NET.active);
+  for (const c of NET.crossings) assert.ok(c.peds >= 0, 'geçit sayacı negatif olamaz');
+  const onCross = PS.peds.filter((p: Any) => p.active && p.cross).length;
+  assert.equal(NET.crossings.reduce((a: number, c: Any) => a + c.peds, 0), onCross);
+  for (const p of PS.peds) if (p.active) { M.PedestrianSim.pose(PS, p, o); assert.ok(Number.isFinite(o.x) && Number.isFinite(o.y)); }
+});
+
+test('yaya ağı ve çizgi süsleri', () => {
+  assert.ok(PS.nodes.length > 1000 && PS.edges.length > 1500);
+  assert.ok(PS.edges.some((e: Any) => e.kind === 'cross'));
+  const d = TS.decor(NET);
+  assert.equal(d.pos.length % 9, 0);
+  assert.equal(windingMismatches(d), 0);
 });
