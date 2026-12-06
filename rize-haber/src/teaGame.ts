@@ -147,10 +147,24 @@ export function cutAlong(bushes: readonly Bush[], a: Point, b: Point, stroke: St
   return { bushes: cuts.length ? next : (bushes as Bush[]), cuts };
 }
 
-export type Tally = { kg: number; fresh: number; coarse: number; early: number; bestStreak: number };
+export type Tally = {
+  /** Sepetteki net kilo (işçi yevmiyeleri düşülmüş). */
+  kg: number;
+  fresh: number;
+  coarse: number;
+  early: number;
+  bestStreak: number;
+  /** Alınan işçi sayısı. */
+  workers: number;
+  /** İşçilerin topladığı kilo. */
+  crewKg: number;
+  /** Yevmiye olarak sepetten düşülen kilo. */
+  wages: number;
+};
 
-export const EMPTY_TALLY: Tally = { kg: 0, fresh: 0, coarse: 0, early: 0, bestStreak: 0 };
+export const EMPTY_TALLY: Tally = { kg: 0, fresh: 0, coarse: 0, early: 0, bestStreak: 0, workers: 0, crewKg: 0, wages: 0 };
 
+/** Oyuncunun kendi kesimleri. */
 export function addCuts(t: Tally, cuts: readonly Cut[], stroke: Stroke): Tally {
   if (!cuts.length) return t;
   let { kg, fresh, coarse, early } = t;
@@ -160,7 +174,157 @@ export function addCuts(t: Tally, cuts: readonly Cut[], stroke: Stroke): Tally {
     else if (c.stage === 'coarse') coarse++;
     else early++;
   }
-  return { kg, fresh, coarse, early, bestStreak: Math.max(t.bestStreak, stroke.fresh) };
+  return { ...t, kg, fresh, coarse, early, bestStreak: Math.max(t.bestStreak, stroke.fresh) };
+}
+
+// ——— İşçiler ———
+//
+// Sepette yeterli kilo birikince işçi alınır; yevmiyesi peşin olarak sepetten düşer. İşçi en yakın
+// olgun filize yürür, makasla keser ve ürünün bir kısmını sepete katar (işçi eli oyuncu kadar özenli
+// değildir, seri de yapmaz). Erken alınan işçi kendini çıkarır; son saniyelerde almak zarardır.
+
+export const MAX_WORKERS = 3;
+/** İşçinin kestiği filizden sepete giren pay. */
+export const WORKER_SHARE = 0.7;
+/** Kesim süresi (saniye). */
+export const WORKER_CUT_SECONDS = 0.7;
+/** İşçi taze filizi bu büyümeye ulaşınca hedefler (tam olgunluğa yakın). */
+const WORKER_PICK = 0.75;
+const WAGES = [1.5, 3, 5] as const;
+
+/** `hired` işçi alınmışken bir sonrakinin yevmiyesi (kg); en çoğa ulaşıldıysa null. */
+export function hireCost(hired: number): number | null {
+  return hired >= 0 && hired < MAX_WORKERS ? WAGES[hired] : null;
+}
+
+export type WorkerMode = 'wait' | 'walk' | 'cut';
+
+export type Worker = {
+  id: number;
+  /** Ayakların bulunduğu nokta. */
+  x: number;
+  y: number;
+  target: number | null;
+  mode: WorkerMode;
+  /** Kesimde kalan süre. */
+  timer: number;
+  /** Baktığı yön: 1 sağ, -1 sol. */
+  facing: 1 | -1;
+};
+
+/** Yeni işçi bahçenin altından girer; işçiler yan yana dağılır. */
+export function spawnWorker(id: number, width: number, height: number): Worker {
+  const x = width * (0.3 + 0.2 * (id % 3));
+  return { id, x, y: height - 8, target: null, mode: 'wait', timer: 0, facing: id % 2 ? -1 : 1 };
+}
+
+/** Yürüme hızı (piksel/saniye): geniş ekranda orantılı. */
+export function workerSpeed(width: number): number {
+  return Math.max(90, width * 0.28);
+}
+
+/** İşçinin çalının önünde durduğu nokta (gelen taraftan). */
+export function workerSpot(b: Pick<Bush, 'x' | 'y' | 'r'>, fromX: number): Point {
+  return { x: b.x + (fromX < b.x ? -1 : 1) * b.r * 0.6, y: b.y + b.r * 0.55 };
+}
+
+/**
+ * İşçi bu çalıyı hedefleyebilir mi? (uzaklığa eklenen ceza ya da null) `eta`: varıp kesmeyi bitirene
+ * kadar geçecek süre. Filiz o anda hâlâ taze olacaksa hedeflenir; yolda kabalaşacak filize gidilmez.
+ * Bahçede uygun taze filiz yoksa kabalaşmış filizi temizler.
+ */
+function pickPenalty(b: Bush, eta: number): number | null {
+  const stage = stageOf(b.growth);
+  if (stage === 'coarse') return 10_000;
+  if (stage !== 'fresh' || b.growth < WORKER_PICK) return null;
+  return b.growth + GROWTH_PER_SEC * b.speed * eta < COARSE ? 0 : null;
+}
+
+/**
+ * İşçileri `dt` saniye ilerletir: hedef seçer, yürür, keser. Aynı çalıyı iki işçi hedeflemez; oyuncu
+ * hedefteki filizi önce keserse işçi yeni hedef seçer. Kesilen çalı baştan büyür.
+ */
+export function stepWorkers(
+  workers: readonly Worker[],
+  bushes: readonly Bush[],
+  dt: number,
+  speed: number,
+): { workers: Worker[]; bushes: Bush[]; cuts: Cut[] } {
+  if (!workers.length || dt <= 0) return { workers: workers as Worker[], bushes: bushes as Bush[], cuts: [] };
+  let field = bushes as Bush[];
+  const cuts: Cut[] = [];
+  const byId = (id: number | null) => (id === null ? undefined : field.find((b) => b.id === id));
+  const taken = new Set<number>();
+  for (const w of workers) if (w.target !== null) taken.add(w.target);
+
+  const next = workers.map((w0) => {
+    let w = { ...w0 };
+    const t = byId(w.target);
+    // Hedef kaybolduysa (oyuncu kesti ya da bahçe yenilendi) yeniden seç.
+    if (w.target !== null && (!t || stageOf(t.growth) === 'young')) {
+      taken.delete(w.target);
+      w = { ...w, target: null, mode: 'wait', timer: 0 };
+    }
+    if (w.target === null) {
+      let best: Bush | null = null;
+      let bestCost = Infinity;
+      for (const b of field) {
+        if (taken.has(b.id)) continue;
+        const s = workerSpot(b, w.x);
+        const dist = Math.hypot(s.x - w.x, s.y - w.y);
+        const penalty = pickPenalty(b, dist / speed + WORKER_CUT_SECONDS);
+        if (penalty === null) continue;
+        const cost = dist + penalty;
+        if (cost < bestCost) {
+          bestCost = cost;
+          best = b;
+        }
+      }
+      if (!best) return w;
+      taken.add(best.id);
+      w = { ...w, target: best.id, mode: 'walk' };
+    }
+    const bush = byId(w.target)!;
+    if (w.mode === 'walk') {
+      const spot = workerSpot(bush, w.x);
+      const dx = spot.x - w.x;
+      const dy = spot.y - w.y;
+      const dist = Math.hypot(dx, dy);
+      const step = speed * dt;
+      if (Math.abs(dx) > 0.5) w.facing = dx > 0 ? 1 : -1;
+      if (dist <= step) {
+        w = { ...w, x: spot.x, y: spot.y, mode: 'cut', timer: WORKER_CUT_SECONDS, facing: bush.x >= spot.x ? 1 : -1 };
+      } else {
+        w.x += (dx / dist) * step;
+        w.y += (dy / dist) * step;
+      }
+      return w;
+    }
+    // Kesim
+    w.timer -= dt;
+    if (w.timer > 0) return w;
+    const stage = stageOf(bush.growth);
+    const z = cutZone(bush);
+    cuts.push({ id: bush.id, x: z.cx, y: z.cy, stage, kg: yieldOf(bush.growth) * WORKER_SHARE });
+    field = field.map((b) => (b.id === bush.id ? { ...b, growth: 0 } : b));
+    taken.delete(bush.id);
+    return { ...w, target: null, mode: 'wait' as const, timer: 0 };
+  });
+  return { workers: next, bushes: field, cuts };
+}
+
+/** İşçi kesimlerini sepete ekler (oyuncunun taze/kaba sayılarına karışmaz). */
+export function addCrewCuts(t: Tally, cuts: readonly Cut[]): Tally {
+  if (!cuts.length) return t;
+  const kg = cuts.reduce((s, c) => s + c.kg, 0);
+  return { ...t, kg: t.kg + kg, crewKg: t.crewKg + kg };
+}
+
+/** İşçi alır: yevmiye sepetten düşer. Yeterli kilo yoksa ya da en çoğa ulaşıldıysa null. */
+export function hire(t: Tally): Tally | null {
+  const cost = hireCost(t.workers);
+  if (cost === null || t.kg + 1e-9 < cost) return null;
+  return { ...t, kg: Math.max(0, t.kg - cost), wages: t.wages + cost, workers: t.workers + 1 };
 }
 
 /** Oyun sonu yorumu (kısa, tek cümle). */

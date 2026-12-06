@@ -1,6 +1,5 @@
 <tr-TR>
-Rize Haber 1.23.0 🍃
-• Yeni: Çay Hasadı mini oyunu (Çay sekmesi). Parmağınla makası sürükle, taze filizleri kes; 60 saniyede kaç kilo toplarsın?
-• İmsakiye'ye Derepazarı, Güneysu ve Kalkandere eklendi; 12 ilçenin tamamı listede
-• Düzeltme: Hava Durumu'nda yer değiştirince alttaki gezinme çubuğunun beyaza dönmesi giderildi
+Rize Haber 1.24.0 🍃
+• Çay Hasadı'na işçiler geldi: sepette kilo biriktikçe işçi tut (en çok 3). Yevmiyesi sepetten düşer; işçi bahçede yürüyüp olgun filizleri kendisi keser. Erken tutan kazanır!
+• Sonuç ekranında işçilerin topladığı kilo ve yevmiye özeti
 </tr-TR>

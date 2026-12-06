@@ -3,7 +3,8 @@
  *
  * Parmağınla bahçenin üzerinde sürükle: makas izinden geçen çalıların filizini keser. Açık yeşil
  * (taze) filiz en çok kiloyu verir; genç filizi kesmek boşa gider, kabalaşmış yaprak az kilo verir.
- * 60 saniyede toplanan yaş çay, güncel alım fiyatıyla liraya çevrilir.
+ * 60 saniyede toplanan yaş çay, güncel alım fiyatıyla liraya çevrilir. Sepette kilo biriktikçe işçi
+ * tutulabilir: yevmiyesi sepetten düşer, işçi bahçede yürüyüp olgun filizleri kendisi keser.
  *
  * Başarım: çalılar düz View'larla çizilir ve büyüme 0,05'lik adımlarla çizime yansır (memo); oyun
  * saati yalnızca oyun sürerken ve uygulama ön plandayken işler.
@@ -20,26 +21,35 @@ import { formatLira, formatNumber } from '../tea';
 import {
   COARSE,
   EMPTY_TALLY,
+  MAX_WORKERS,
   READY,
   ROUND_SECONDS,
+  addCrewCuts,
   addCuts,
   cutAlong,
   grow,
+  hire,
+  hireCost,
   makeGarden,
   newStroke,
+  spawnWorker,
   stageOf,
+  stepWorkers,
   verdict,
+  workerSpeed,
   type Bush,
   type Cut,
   type Stage,
   type Tally,
+  type Worker,
+  type WorkerMode,
 } from '../teaGame';
 import { Icon } from './Icon';
-import { useAnimatedValue, useReducedMotion } from './motion';
+import { useAnimatedValue, useLoopClock, useReducedMotion } from './motion';
 
 type Phase = 'intro' | 'play' | 'done';
 type Point = { x: number; y: number };
-type Burst = { key: number; x: number; y: number; stage: Stage; kg: number };
+type Burst = { key: number; x: number; y: number; stage: Stage; kg: number; crew?: boolean };
 
 const TICK_MS = 100;
 const TRAIL = 9;
@@ -60,7 +70,18 @@ const C = {
   soft: 'rgba(255,255,255,0.78)',
   gold: '#F2C14E',
   warn: '#FF8A65',
+  skin: '#E9BE98',
+  basket: '#9C6B3C',
+  basketDark: '#6E4724',
+  shalwar: '#3B2B4A',
 };
+
+/** İşçilerin kıyafetleri: renkli yazma ve elbise (Karadeniz çay toplayıcıları). */
+const LOOKS = [
+  { dress: '#C0392B', scarf: '#F4D03F', apron: '#F6EFE3' },
+  { dress: '#7D3C98', scarf: '#F5B7B1', apron: '#EDE7F6' },
+  { dress: '#1F618D', scarf: '#F8C471', apron: '#E8F1F8' },
+] as const;
 
 const STAGE_COLOR: Record<Stage, string> = { young: C.young, fresh: C.fresh, coarse: C.coarse };
 
@@ -90,11 +111,13 @@ export function TeaHarvestGame({
   const [finger, setFinger] = useState<{ p: Point; angle: number } | null>(null);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const [record, setRecord] = useState(false);
+  const [workers, setWorkers] = useState<Worker[]>([]);
 
   // Dokunma olayları en güncel duruma ref'lerden ulaşır (PanResponder bir kez kurulur).
   const phaseRef = useRef<Phase>('intro');
   const bushesRef = useRef<Bush[]>([]);
   const tallyRef = useRef<Tally>(EMPTY_TALLY);
+  const workersRef = useRef<Worker[]>([]);
   const strokeRef = useRef(newStroke());
   const lastRef = useRef<Point | null>(null);
   const burstKey = useRef(0);
@@ -128,6 +151,8 @@ export function TeaHarvestGame({
     if (size) plant(size.w, size.h);
     tallyRef.current = EMPTY_TALLY;
     setTally(EMPTY_TALLY);
+    workersRef.current = [];
+    setWorkers([]);
     setLeft(ROUND_SECONDS);
     setBursts([]);
     setRecord(false);
@@ -157,16 +182,32 @@ export function TeaHarvestGame({
     }
   }, [visible]);
 
-  // Oyun saati: filizler büyür, süre azalır.
+  // Oyun saati: filizler büyür, işçiler çalışır, süre azalır.
   const running = visible && appActive && phase === 'play';
+  const fieldW = size?.w ?? 0;
   useEffect(() => {
     if (!running) return;
+    const speed = workerSpeed(fieldW);
     let last = Date.now();
     const timer = setInterval(() => {
       const now = Date.now();
       const dt = Math.min(0.5, (now - last) / 1000);
       last = now;
       bushesRef.current = grow(bushesRef.current, dt);
+      if (workersRef.current.length) {
+        const s = stepWorkers(workersRef.current, bushesRef.current, dt, speed);
+        workersRef.current = s.workers;
+        bushesRef.current = s.bushes;
+        setWorkers(s.workers);
+        if (s.cuts.length) {
+          tallyRef.current = addCrewCuts(tallyRef.current, s.cuts);
+          setTally(tallyRef.current);
+          setBursts((b) => [
+            ...b.slice(-14),
+            ...s.cuts.map((c) => ({ key: ++burstKey.current, x: c.x, y: c.y, stage: c.stage, kg: c.kg, crew: true })),
+          ]);
+        }
+      }
       setBushes(bushesRef.current);
       setLeft((l) => {
         const n = Math.max(0, l - dt);
@@ -175,7 +216,19 @@ export function TeaHarvestGame({
       });
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [running, finish]);
+  }, [running, finish, fieldW]);
+
+  // İşçi tut: yevmiye sepetten düşer, işçi bahçenin altından girer.
+  const onHire = () => {
+    if (phaseRef.current !== 'play' || !size) return;
+    const t = hire(tallyRef.current);
+    if (!t) return;
+    tallyRef.current = t;
+    setTally(t);
+    workersRef.current = [...workersRef.current, spawnWorker(workersRef.current.length, size.w, size.h)];
+    setWorkers(workersRef.current);
+    tapFeedback();
+  };
 
   const handleMove = useCallback((p: Point) => {
     const a = lastRef.current ?? p;
@@ -228,6 +281,9 @@ export function TeaHarvestGame({
   const secs = Math.ceil(left);
   const hurry = phase === 'play' && secs <= 10;
   const kgText = `${formatNumber(tally.kg, 1)} kg`;
+  const cost = hireCost(tally.workers);
+  const canHire = phase === 'play' && cost !== null && tally.kg + 1e-9 >= cost;
+  const unit = (bushes[0]?.r ?? 36) * 0.042;
 
   return (
     <Modal visible={visible} animationType={reduced ? 'none' : 'slide'} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
@@ -260,6 +316,11 @@ export function TeaHarvestGame({
             {bushes.map((b) => (
               <BushView key={b.id} x={b.x} y={b.y} r={b.r} g={Math.round(b.growth * 20) / 20} />
             ))}
+            {[...workers]
+              .sort((a, b) => a.y - b.y)
+              .map((w) => (
+                <WorkerView key={w.id} id={w.id} x={w.x} y={w.y} mode={w.mode} facing={w.facing} u={unit} still={reduced || !running} />
+              ))}
             {trail.map((p, i) => {
               const k = (i + 1) / trail.length;
               const d = 4 + 8 * k;
@@ -276,6 +337,32 @@ export function TeaHarvestGame({
           </View>
         </View>
 
+        {/* İşçi çubuğu: oyun boyunca hep yerinde (bahçe boyutu değişmesin). */}
+        <View style={styles.crewBar}>
+          <View style={styles.crewHeads} accessibilityLabel={`${tally.workers} işçi, en çok ${MAX_WORKERS}`}>
+            {Array.from({ length: MAX_WORKERS }, (_, i) => (
+              <Icon key={i} name={i < tally.workers ? 'person' : 'person-outline'} size={17} color={i < tally.workers ? C.gold : 'rgba(255,255,255,0.4)'} />
+            ))}
+            <Text style={styles.crewText}>İşçi</Text>
+          </View>
+          <Pressable
+            onPress={onHire}
+            disabled={!canHire}
+            style={({ pressed }) => [styles.hireBtn, !canHire && styles.hireOff, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canHire }}
+            accessibilityLabel={cost === null ? 'Ekip tam' : `İşçi tut, yevmiye ${formatNumber(cost, 1)} kilo`}
+          >
+            {cost !== null && !canHire ? (
+              <View style={[styles.hireFill, { width: `${Math.min(1, tally.kg / cost) * 100}%` }]} />
+            ) : null}
+            <Icon name={cost === null ? 'people' : 'person-add'} size={17} color={canHire ? C.ink : C.soft} />
+            <Text style={[styles.hireText, !canHire && { color: C.soft }]}>
+              {cost === null ? 'Ekip tam' : `İşçi tut · ${formatNumber(cost, 1)} kg`}
+            </Text>
+          </Pressable>
+        </View>
+
         {phase === 'intro' ? (
           <Overlay bottom={insets.bottom}>
             <Text style={styles.title}>Çay Hasadı</Text>
@@ -288,6 +375,10 @@ export function TeaHarvestGame({
               <Legend color={C.coarse} title="Kaba" text="Az kilo verir" />
             </View>
             <Text style={styles.tip}>İpucu: Tek hamlede birden çok taze çalı kesersen seri yaparsın, kilo artar.</Text>
+            <Text style={styles.tip}>
+              Sepette kilo biriktikçe <Text style={{ color: C.gold, fontWeight: '800' }}>işçi tut</Text>: yevmiyesi sepetten düşer, sonra senin için
+              olgun filizleri toplar. Erken tutan kazanır.
+            </Text>
             {best > 0 ? <Text style={styles.best}>En iyi hasadın: {formatNumber(best, 1)} kg</Text> : null}
             <Pressable onPress={start} style={({ pressed }) => [styles.primary, pressed && { opacity: 0.85 }]} accessibilityRole="button">
               <Icon name="cut-outline" size={19} color={C.ink} />
@@ -316,6 +407,12 @@ export function TeaHarvestGame({
               <Stat value={tally.early} label="erken" color={C.young} />
               <Stat value={tally.bestStreak} label="en iyi seri" color={C.gold} />
             </View>
+            {tally.workers > 0 ? (
+              <Text style={styles.tip}>
+                {tally.workers} işçin {formatNumber(tally.crewKg, 1)} kg topladı, yevmiyeleri {formatNumber(tally.wages, 1)} kg tuttu
+                {tally.crewKg >= tally.wages ? ' (kârlı).' : ' (geç tutuldu, zarar).'}
+              </Text>
+            ) : null}
             <Text style={styles.tip}>{verdict(tally)}</Text>
             {!record && best > 0 ? <Text style={styles.best}>En iyi hasadın: {formatNumber(best, 1)} kg</Text> : null}
             <View style={styles.row}>
@@ -434,7 +531,7 @@ function CutBurst({ burst, reduced, onDone }: { burst: Burst; reduced: boolean; 
     );
   }, [t, reduced, onDone, burst.key]);
   const label = burst.stage === 'young' ? 'erken!' : `+${formatNumber(burst.kg, 2)} kg`;
-  const color = burst.stage === 'fresh' ? C.white : burst.stage === 'coarse' ? '#F3F0B0' : '#FFD0C0';
+  const color = burst.crew ? '#FFE3A3' : burst.stage === 'fresh' ? C.white : burst.stage === 'coarse' ? '#F3F0B0' : '#FFD0C0';
   const leaves = reduced || burst.stage === 'young' ? [] : [-1, -0.35, 0.35, 1];
   return (
     <>
@@ -475,6 +572,113 @@ function CutBurst({ burst, reduced, onDone }: { burst: Burst; reduced: boolean; 
     </>
   );
 }
+
+/**
+ * Çay toplayıcı: renkli yazma, sırtında küfe, elinde makas. Konum oyun saatinin adımları arasında
+ * yumuşatılır; yürürken bacaklar ve gövde sallanır, keserken kol makası açıp kapar.
+ * Ölçüler `u` birimindedir (figür 24u × 40u; ayaklar `x, y` noktasında).
+ */
+const WorkerView = memo(function WorkerView({
+  id,
+  x,
+  y,
+  mode,
+  facing,
+  u,
+  still,
+}: {
+  id: number;
+  x: number;
+  y: number;
+  mode: WorkerMode;
+  facing: 1 | -1;
+  u: number;
+  still: boolean;
+}) {
+  const look = LOOKS[id % LOOKS.length];
+  const px = useAnimatedValue(x);
+  const py = useAnimatedValue(y);
+  useEffect(() => {
+    if (still) {
+      px.setValue(x);
+      py.setValue(y);
+      return;
+    }
+    const a = Animated.parallel([
+      Animated.timing(px, { toValue: x, duration: TICK_MS, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(py, { toValue: y, duration: TICK_MS, easing: Easing.linear, useNativeDriver: true }),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [x, y, px, py, still]);
+
+  const moving = !still && mode !== 'wait';
+  const clock = useLoopClock(mode === 'cut' ? 360 : 460, moving);
+  const walking = moving && mode === 'walk';
+  const bob = walking ? clock.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -1.4 * u, 0, -1.4 * u, 0] }) : 0;
+  const legA = walking ? clock.interpolate({ inputRange: [0, 0.25, 0.5, 1], outputRange: [0, -2.4 * u, 0, 0] }) : 0;
+  const legB = walking ? clock.interpolate({ inputRange: [0, 0.5, 0.75, 1], outputRange: [0, 0, -2.4 * u, 0] }) : 0;
+  const arm = !moving
+    ? '-10deg'
+    : clock.interpolate({
+        inputRange: [0, 0.5, 1],
+        outputRange: mode === 'cut' ? ['-75deg', '-35deg', '-75deg'] : ['-22deg', '18deg', '-22deg'],
+      });
+  const box = (l: number, t: number, w: number, h: number, extra: object = {}) => ({
+    position: 'absolute' as const,
+    left: l * u,
+    top: t * u,
+    width: w * u,
+    height: h * u,
+    ...extra,
+  });
+
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: -12 * u,
+        top: -40 * u,
+        width: 24 * u,
+        height: 40 * u,
+        transform: [{ translateX: px }, { translateY: py }, { scaleX: facing }],
+      }}
+    >
+      <View style={box(3, 37.5, 18, 5, { borderRadius: 3 * u, backgroundColor: 'rgba(0,0,0,0.22)' })} />
+      <Animated.View style={[box(8.6, 30, 3.4, 8.5, { borderRadius: 1.5 * u, backgroundColor: C.shalwar }), { transform: [{ translateY: legA }] }]} />
+      <Animated.View style={[box(12.6, 30, 3.4, 8.5, { borderRadius: 1.5 * u, backgroundColor: C.shalwar }), { transform: [{ translateY: legB }] }]} />
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, transform: [{ translateY: bob }] }}>
+        {/* Sırttaki küfe ve içindeki yaprak */}
+        <View style={box(1.6, 11.2, 7.6, 3.6, { borderRadius: 2 * u, backgroundColor: C.fresh })} />
+        <View style={box(1, 13, 8.6, 13, { borderRadius: 2 * u, backgroundColor: C.basket, borderWidth: Math.max(1, 0.6 * u), borderColor: C.basketDark })} />
+        <View style={box(1.6, 17.5, 7.4, 0.8, { backgroundColor: C.basketDark, opacity: 0.6 })} />
+        <View style={box(1.6, 21.5, 7.4, 0.8, { backgroundColor: C.basketDark, opacity: 0.6 })} />
+        {/* Elbise ve önlük */}
+        <View style={box(7.4, 15.5, 11.2, 15.5, { borderTopLeftRadius: 5 * u, borderTopRightRadius: 5 * u, borderBottomLeftRadius: 2 * u, borderBottomRightRadius: 2 * u, backgroundColor: look.dress })} />
+        <View style={box(12.4, 20.5, 6, 9.5, { borderRadius: 1.5 * u, backgroundColor: look.apron, opacity: 0.92 })} />
+        {/* Küfe askısı */}
+        <View style={box(8.2, 16, 1.4, 9, { borderRadius: 0.7 * u, backgroundColor: C.basketDark })} />
+        {/* Baş ve yazma */}
+        <View style={box(8.6, 6, 9, 9, { borderRadius: 4.5 * u, backgroundColor: C.skin })} />
+        <View style={box(6.4, 8.8, 4.4, 7.6, { borderRadius: 2.2 * u, backgroundColor: look.scarf })} />
+        <View style={box(7.6, 4.4, 11, 7, { borderTopLeftRadius: 5.5 * u, borderTopRightRadius: 5.5 * u, borderBottomLeftRadius: 1.2 * u, borderBottomRightRadius: 1.2 * u, backgroundColor: look.scarf })} />
+        <View style={box(10, 6.2, 1.4, 1.4, { borderRadius: 0.7 * u, backgroundColor: look.dress, opacity: 0.7 })} />
+        <View style={box(13.6, 5.6, 1.4, 1.4, { borderRadius: 0.7 * u, backgroundColor: look.dress, opacity: 0.7 })} />
+        <View style={box(15.6, 11.8, 1.3, 1.3, { borderRadius: 0.7 * u, backgroundColor: C.ink })} />
+        {/* Kol ve makas: omuzdan döner */}
+        <Animated.View
+          style={[
+            box(14.6, 16.5, 3.2, 9.5, { borderRadius: 1.6 * u, backgroundColor: look.dress }),
+            { transform: [{ translateY: -4.75 * u }, { rotate: arm }, { translateY: 4.75 * u }] },
+          ]}
+        >
+          <View style={box(0.1, 7.6, 3, 3, { borderRadius: 1.5 * u, backgroundColor: C.skin })} />
+          <Icon name="cut" size={Math.max(8, 6 * u)} color="#E6ECEF" style={{ position: 'absolute', left: -1.5 * u, top: 9 * u, transform: [{ rotate: '90deg' }] }} />
+        </Animated.View>
+      </Animated.View>
+    </Animated.View>
+  );
+});
 
 function Overlay({ children, bottom }: { children: React.ReactNode; bottom: number }) {
   return (
@@ -529,6 +733,23 @@ const styles = StyleSheet.create({
   progressTrack: { height: 4, marginHorizontal: 16, borderRadius: 2, backgroundColor: 'rgba(14,42,24,0.15)', overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: '#2E7440' },
   field: { flex: 1 },
+  crewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: C.hill[2] },
+  crewHeads: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  crewText: { color: C.soft, fontSize: 13, fontWeight: '700', marginLeft: 4 },
+  hireBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    minHeight: 44,
+    borderRadius: 14,
+    backgroundColor: C.gold,
+    overflow: 'hidden',
+  },
+  hireOff: { backgroundColor: 'rgba(255,255,255,0.1)' },
+  hireFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(242,193,78,0.28)' },
+  hireText: { color: C.ink, fontSize: 15, fontWeight: '900', fontVariant: ['tabular-nums'] },
   mount: { position: 'absolute', borderRadius: 999, opacity: 0.55 },
   trail: { position: 'absolute', backgroundColor: C.white },
   scissors: {
