@@ -8,10 +8,10 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppActive } from '../appState';
-import { CafeWebView, type CafeWebViewHandle } from '../cafe/CafeWebView';
-import { cafeHtml, type CafeMessage } from '../cafe/cafePage';
+import { cafeHtml, type CafeCommand, type CafeMessage } from '../cafe/cafePage';
 import { pressFeedback, successFeedback, tapFeedback } from '../haptics';
 import { saveCafeGame } from '../storage';
+import { GameWebView, type GameWebViewHandle } from '../webgame/GameWebView';
 import { useReducedMotion } from './motion';
 
 type Props = {
@@ -27,13 +27,13 @@ export function CafeGame({ visible, save, onClose, onSave }: Props) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const active = useAppActive();
-  const web = useRef<CafeWebViewHandle>(null);
+  const web = useRef<GameWebViewHandle>(null);
   const ready = useRef(false);
   // Sayfa yalnızca açılışta kurulur; kayıt sonradan sayfanın içinde ilerler.
   const html = useMemo(() => cafeHtml({ save }), [save]);
 
   const sendInsets = useCallback(() => {
-    web.current?.send({ type: 'insets', top: insets.top, bottom: insets.bottom, reduced });
+    web.current?.send({ type: 'insets', top: insets.top, bottom: insets.bottom, reduced } satisfies CafeCommand);
   }, [insets.top, insets.bottom, reduced]);
 
   useEffect(() => {
@@ -42,11 +42,12 @@ export function CafeGame({ visible, save, onClose, onSave }: Props) {
 
   // Uygulama arka plana geçince oyun durur (sayfa o an kaydeder).
   useEffect(() => {
-    if (ready.current) web.current?.send({ type: active ? 'resume' : 'pause' });
+    if (ready.current) web.current?.send({ type: active ? 'resume' : 'pause' } satisfies CafeCommand);
   }, [active]);
 
   const onMessage = useCallback(
-    (m: CafeMessage) => {
+    (raw: unknown) => {
+      const m = raw as CafeMessage;
       if (m.type === 'ready') {
         ready.current = true;
         sendInsets();
@@ -70,7 +71,7 @@ export function CafeGame({ visible, save, onClose, onSave }: Props) {
 
   return (
     <Modal visible={visible} animationType={reduced ? 'none' : 'slide'} statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <View style={styles.root}>{visible ? <CafeWebView ref={web} html={html} onMessage={onMessage} /> : null}</View>
+      <View style={styles.root}>{visible ? <GameWebView ref={web} html={html} commandFn="cafeCmd" title="Çay Bahçem oyunu" background="#4d7f45" onMessage={onMessage} /> : null}</View>
     </Modal>
   );
 }

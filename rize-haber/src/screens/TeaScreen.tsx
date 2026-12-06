@@ -18,7 +18,7 @@ import { TeaBackdrop, useTabChrome } from '../components/TabBackdrop';
 import { Card, LinkRow, SectionTitle } from '../components/ui';
 import { formatDateTr, formatLira, formatNumber, parseKg, yearOverYearChange, type TeaData } from '../tea';
 import { BUNDLED_TEA_DATA, fetchRemoteTeaData, loadLocalTeaData } from '../teaData';
-import { sanitizeBest } from '../teaGame';
+import { sanitizeBest } from '../harvest/harvestPage';
 import { loadCafeGame, loadTeaGameBest, saveTeaGameBest } from '../storage';
 import { TEA_GLASS as G } from '../teaScene';
 import { useTheme, tint } from '../theme';

@@ -131,7 +131,7 @@ const PRAYER_ALERTS_KEY = 'rizehaber:prayerAlerts:v1';
 /** Vakit bildirimi ayarları (ham; `prayerAlerts.ts` → `sanitizeAlertSettings` ile okunur). */
 const TEA_GAME_BEST_KEY = 'rizehaber:teaGameBest:v1';
 
-/** Çay Hasadı oyununun en iyi skoru (kg; doğrulaması `teaGame.ts` → sanitizeBest). */
+/** Çay Hasadı oyununun en iyi skoru (kg; doğrulaması `harvest/harvestPage.ts` → sanitizeBest). */
 export function loadTeaGameBest(): Promise<unknown> {
   return readJson<unknown>(TEA_GAME_BEST_KEY, 0);
 }

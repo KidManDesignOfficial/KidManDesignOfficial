@@ -1,13 +1,11 @@
-/** Web önizlemesi: kafe oyunu iframe içinde; komutlar postMessage ile gider. */
+/** Web önizlemesi: Canvas mini oyunu iframe içinde; komutlar postMessage ile gider. */
 import { createElement, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-import type { CafeCommand, CafeMessage } from './cafePage';
+export type GameWebViewHandle = { send: (cmd: object) => void };
 
-export type CafeWebViewHandle = { send: (cmd: CafeCommand) => void };
+type Props = { html: string; commandFn: string; title: string; background: string; onMessage: (m: unknown) => void };
 
-type Props = { html: string; onMessage: (m: CafeMessage) => void };
-
-export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWebView({ html, onMessage }, ref) {
+export const GameWebView = forwardRef<GameWebViewHandle, Props>(function GameWebView({ html, title, background, onMessage }, ref) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const handler = useRef(onMessage);
   useEffect(() => {
@@ -22,7 +20,7 @@ export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWeb
     const listen = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow) return;
       try {
-        handler.current(JSON.parse(String(e.data)) as CafeMessage);
+        handler.current(JSON.parse(String(e.data)));
       } catch {
         // yok say
       }
@@ -34,7 +32,7 @@ export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWeb
   return createElement('iframe', {
     ref: frame,
     srcDoc: html,
-    title: 'Çay Bahçem oyunu',
-    style: { border: 0, width: '100%', height: '100%', display: 'block' },
+    title,
+    style: { border: 0, width: '100%', height: '100%', display: 'block', background },
   });
 });

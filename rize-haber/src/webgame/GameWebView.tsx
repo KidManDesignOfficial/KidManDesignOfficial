@@ -1,22 +1,34 @@
-/** Telefonda (Android/iOS) kafe oyununu WebView içinde çalıştırır. Web sürümü: CafeWebView.web.tsx */
+/**
+ * Canvas mini oyunlarını (Çay Bahçem, Çay Hasadı) telefonda WebView içinde çalıştırır.
+ * Web sürümü: GameWebView.web.tsx. Sayfa `window[commandFn](komut)` ile komut alır, iletileri JSON olarak yollar.
+ */
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView as RNWebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
-
-import type { CafeCommand, CafeMessage } from './cafePage';
 
 // Paketin tür tanımı varsayılan `P = undefined` ile katı modda props'u `never` yapıyor; açıkça örnekliyoruz.
 const WebView = RNWebView<object>;
 type WebViewRef = RNWebView<object>;
 
-export type CafeWebViewHandle = { send: (cmd: CafeCommand) => void };
+export type GameWebViewHandle = { send: (cmd: object) => void };
 
-type Props = { html: string; onMessage: (m: CafeMessage) => void };
+type Props = {
+  html: string;
+  /** Sayfadaki komut işlevinin adı (ör. "cafeCmd"). */
+  commandFn: string;
+  /** Erişilebilirlik ve iframe başlığı. */
+  title: string;
+  background: string;
+  onMessage: (m: unknown) => void;
+};
 
-export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWebView({ html, onMessage }, ref) {
+export const GameWebView = forwardRef<GameWebViewHandle, Props>(function GameWebView({ html, commandFn, background, onMessage }, ref) {
   const view = useRef<WebViewRef>(null);
   useImperativeHandle(ref, () => ({
-    send: (cmd) => view.current?.injectJavaScript(`window.cafeCmd && window.cafeCmd(${JSON.stringify(cmd)}); true;`),
+    send: (cmd) => {
+      const fn = JSON.stringify(commandFn);
+      view.current?.injectJavaScript(`window[${fn}] && window[${fn}](${JSON.stringify(cmd)}); true;`);
+    },
   }));
   return (
     <WebView
@@ -24,11 +36,11 @@ export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWeb
       // Sabit köken: localStorage kaydı açılışlar arasında aynı yerde kalır.
       source={{ html, baseUrl: 'https://localhost/' }}
       originWhitelist={['*']}
-      style={styles.web}
-      containerStyle={styles.web}
+      style={[styles.web, { backgroundColor: background }]}
+      containerStyle={[styles.web, { backgroundColor: background }]}
       onMessage={(e: WebViewMessageEvent) => {
         try {
-          onMessage(JSON.parse(e.nativeEvent.data) as CafeMessage);
+          onMessage(JSON.parse(e.nativeEvent.data));
         } catch {
           // yok say
         }
@@ -49,4 +61,4 @@ export const CafeWebView = forwardRef<CafeWebViewHandle, Props>(function CafeWeb
   );
 });
 
-const styles = StyleSheet.create({ web: { flex: 1, backgroundColor: '#4d7f45' } });
+const styles = StyleSheet.create({ web: { flex: 1 } });
