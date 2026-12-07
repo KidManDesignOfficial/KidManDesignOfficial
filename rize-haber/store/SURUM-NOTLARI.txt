@@ -1,7 +1,6 @@
 <tr-TR>
-Rize Haber 1.28.0 🚦
-• 3B Rize’ye trafik geldi (Ayarlar → Önizleme): gerçek yollarda şerit takip eden, ışıkta duran, sinyal veren araçlar; gece farlar yanar.
+Rize Haber 1.29.0 🕌
+• Namaz vakti bildirimine yeni ses: Ezan sesi (İmsakiye → Vakit bildirimi → Ses).
+• 3B Rize’de trafik: şerit takip eden, ışıkta duran, sinyal veren araçlar; gece farlar yanar.
 • Yayalar kaldırımlarda yürür, yaya geçidinde yeşil ışığı bekler; yağmurda şemsiye açar.
-• Yoğunluk saate göre değişir (sabah ve akşam zirvesi).
-• Trafik düğmesiyle kapatılabilir.
 </tr-TR>

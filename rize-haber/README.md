@@ -45,8 +45,9 @@ vakitler için önümüzdeki 14 günün bildirimleri telefonun alarm servisine k
 ilçe/ayar değişince ve arka plan görevinde pencere ileri kaydırılır (yalnızca değişen bildirimler silinip
 eklenir). Tam dakikasında çalması Android 12+ “Alarmlar ve hatırlatıcılar” iznine bağlıdır; izin yoksa
 bildirim birkaç dakika gecikebilir ve kart bunu söyler. Ses, `scripts/vakit-tinisi.py` ile sentezlenen özgün
-`assets/sounds/vakit_tinisi.wav` dosyasıdır (kayıt ya da telifli ses içermez); ikinci seçenek telefonun
-bildirim sesidir. Android'de kanal sesi sonradan değişmediği için iki ayrı kanal vardır.
+`assets/sounds/vakit_tinisi.wav` dosyasıdır (kayıt ya da telifli ses içermez); ikinci seçenek geliştiricinin
+sağladığı kısa ezan kaydı `assets/sounds/ezan_sesi.wav` (2 sn; baştaki sessizlik kırpılmış, ses yükseltilmiş),
+üçüncüsü telefonun bildirim sesidir. Android'de kanal sesi sonradan değişmediği için her ses ayrı kanaldadır.
 
 ### 3B Rize (önizleme)
 Ayarlar → Önizleme → **3B Rize** açılır. Sahnede rastgele yerleştirilmiş bina ya da yol yoktur: binalar, yollar,

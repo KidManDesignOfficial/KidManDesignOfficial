@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rize Haber",
     "slug": "rize-haber",
-    "version": "1.28.0",
+    "version": "1.29.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.kidmandesign.rizehaber",
-      "versionCode": 42,
+      "versionCode": 43,
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -46,7 +46,7 @@
         {
           "color": "#1B6B3A",
           "defaultChannel": "yeni-haberler",
-          "sounds": ["./assets/sounds/vakit_tinisi.wav"]
+          "sounds": ["./assets/sounds/vakit_tinisi.wav", "./assets/sounds/ezan_sesi.wav"]
         }
       ],
       [

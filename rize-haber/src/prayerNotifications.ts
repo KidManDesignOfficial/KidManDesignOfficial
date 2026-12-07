@@ -16,7 +16,9 @@ import { prayerDistrict, timesId, trDate } from './prayer';
 import {
   ALERT_CHANNELS,
   ALERT_DATA_KIND,
+  EZAN_FILE,
   TINI_FILE,
+  alertSoundFile,
   diffAlerts,
   planAlerts,
   sanitizeAlertSettings,
@@ -51,6 +53,12 @@ async function ensurePrayerChannels(): Promise<void> {
     name: 'Namaz vakitleri',
     description: 'Namaz vakti girince uygulamanın vakit tınısıyla bildirir.',
     sound: TINI_FILE,
+  });
+  await Notifications.setNotificationChannelAsync(ALERT_CHANNELS.ezan, {
+    ...common,
+    name: 'Namaz vakitleri (ezan sesi)',
+    description: 'Namaz vakti girince kısa ezan kaydıyla bildirir.',
+    sound: EZAN_FILE,
   });
   await Notifications.setNotificationChannelAsync(ALERT_CHANNELS.sistem, {
     ...common,
@@ -133,7 +141,7 @@ async function doSync(districtId?: string): Promise<PrayerAlertStatus> {
 }
 
 function soundOf(sound: AlertSound): string {
-  return sound === 'tini' ? TINI_FILE : 'default';
+  return alertSoundFile(sound);
 }
 
 // Eşitlemeler sırayla çalışır: aynı anda iki eşitleme aynı bildirimi iki kez kurmaz.

@@ -6,12 +6,14 @@ import { readFileSync } from 'node:fs';
 import { PRAYER_KEYS, epochOf, mergeDays, parseBundle, prayerDistrict, trDate } from '../src/prayer.ts';
 import {
   ALERT_CHANNELS,
+  ALERT_SOUNDS,
   ALERT_HORIZON_DAYS,
   ALERT_PREFIX,
   DEFAULT_ALERT_SETTINGS,
   alertText,
   diffAlerts,
   planAlerts,
+  alertSoundFile,
   sanitizeAlertSettings,
   toggleAlertKey,
   type PrayerAlertSettings,
@@ -30,7 +32,7 @@ const at = (date: string, hhmm: string) => {
 test('ayarlar: bozuk değer varsayılana döner; vakitler sıralı ve geçerli tutulur', () => {
   assert.deepEqual(sanitizeAlertSettings(null), DEFAULT_ALERT_SETTINGS);
   assert.deepEqual(sanitizeAlertSettings('x'), DEFAULT_ALERT_SETTINGS);
-  assert.deepEqual(sanitizeAlertSettings({ enabled: 'true', keys: ['yatsi', 'bogus', 'ogle', 'ogle'], sound: 'ezan' }), {
+  assert.deepEqual(sanitizeAlertSettings({ enabled: 'true', keys: ['yatsi', 'bogus', 'ogle', 'ogle'], sound: 'bogus' }), {
     enabled: false,
     keys: ['ogle', 'yatsi'],
     sound: 'tini',
@@ -112,4 +114,21 @@ test('fark: değişmeyen bildirime dokunulmaz; ses, izin ya da ilçe değişince
   const d = diffAlerts(a.map((p) => p.id), next);
   assert.equal(d.cancel.length, 5);
   assert.equal(d.add.length, 5);
+});
+
+test('sesler: her seçeneğin ayrı kanalı ve dosyası var; dosyalar derlemeye eklenir', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const app = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8'));
+  const plugin = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-notifications');
+  const sounds: string[] = plugin[1].sounds;
+  assert.equal(new Set(Object.values(ALERT_CHANNELS)).size, ALERT_SOUNDS.length, 'her sese ayrı kanal');
+  for (const s of ALERT_SOUNDS) {
+    const f = alertSoundFile(s);
+    if (f === 'default') continue;
+    assert.match(f, /^[a-z0-9_]+\.wav$/, 'Android res/raw adı');
+    assert.ok(sounds.includes(`./assets/sounds/${f}`), `${f} app.json'da`);
+    assert.ok(existsSync(new URL(`../assets/sounds/${f}`, import.meta.url)), `${f} mevcut`);
+  }
+  assert.equal(alertSoundFile('ezan'), 'ezan_sesi.wav');
+  assert.equal(sanitizeAlertSettings({ sound: 'ezan' }).sound, 'ezan');
 });

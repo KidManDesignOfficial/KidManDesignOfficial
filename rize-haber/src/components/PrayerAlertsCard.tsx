@@ -58,7 +58,7 @@ export function PrayerAlertsCard({ districtId, style, accent }: { districtId: st
         seg: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: 'rgba(4,10,24,0.55)', borderWidth: 1, borderColor: G.border },
         segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 9, borderRadius: 10, minHeight: 40 },
         segOn: { backgroundColor: '#FFFFFF' },
-        segText: { color: G.soft, fontSize: fs(13.5), fontWeight: '800' },
+        segText: { color: G.soft, fontSize: fs(13.5), fontWeight: '800', textAlign: 'center' },
         segTextOn: { color: '#16203A' },
         button: {
           flexDirection: 'row',
@@ -157,7 +157,9 @@ export function PrayerAlertsCard({ districtId, style, accent }: { districtId: st
                   accessibilityRole="radio"
                   accessibilityState={{ selected: sel }}
                 >
-                  <Text style={[styles.segText, sel && styles.segTextOn]}>{ALERT_SOUND_LABELS[s]}</Text>
+                  <Text style={[styles.segText, sel && styles.segTextOn]} numberOfLines={2}>
+                    {ALERT_SOUND_LABELS[s]}
+                  </Text>
                 </Pressable>
               );
             })}

@@ -25,10 +25,13 @@ import {
   type PrayerKey,
 } from './prayer.ts';
 
-/** `tini`: uygulamanın kendi kısa vakit tınısı; `sistem`: telefonun bildirim sesi. */
-export type AlertSound = 'tini' | 'sistem';
-export const ALERT_SOUNDS: readonly AlertSound[] = ['tini', 'sistem'];
-export const ALERT_SOUND_LABELS: Record<AlertSound, string> = { tini: 'Vakit tınısı', sistem: 'Telefonun sesi' };
+/**
+ * `tini`: uygulamanın kendi kısa vakit tınısı; `ezan`: geliştiricinin sağladığı kısa ezan kaydı
+ * (`assets/sounds/ezan_sesi.wav`); `sistem`: telefonun bildirim sesi.
+ */
+export type AlertSound = 'tini' | 'ezan' | 'sistem';
+export const ALERT_SOUNDS: readonly AlertSound[] = ['tini', 'ezan', 'sistem'];
+export const ALERT_SOUND_LABELS: Record<AlertSound, string> = { tini: 'Vakit tınısı', ezan: 'Ezan sesi', sistem: 'Telefonun sesi' };
 
 export type PrayerAlertSettings = {
   enabled: boolean;
@@ -64,9 +67,18 @@ export function toggleAlertKey(keys: readonly PrayerKey[], key: PrayerKey): Pray
 // ——— Android kanalları ———
 
 /** Kanal sesi Android'de sonradan değiştirilemez: her ses için ayrı kanal vardır. */
-export const ALERT_CHANNELS: Record<AlertSound, string> = { tini: 'namaz-vakti-tini', sistem: 'namaz-vakti-sistem' };
-/** `assets/sounds/` altındaki dosya; derlemede `res/raw` içine kopyalanır (app.json → expo-notifications → sounds). */
+export const ALERT_CHANNELS: Record<AlertSound, string> = {
+  tini: 'namaz-vakti-tini',
+  ezan: 'namaz-vakti-ezan',
+  sistem: 'namaz-vakti-sistem',
+};
+/** `assets/sounds/` altındaki dosyalar; derlemede `res/raw` içine kopyalanır (app.json → expo-notifications → sounds). */
 export const TINI_FILE = 'vakit_tinisi.wav';
+export const EZAN_FILE = 'ezan_sesi.wav';
+/** Bildirimde çalınacak ses: uygulamanın dosyası ya da telefonun varsayılanı. */
+export function alertSoundFile(sound: AlertSound): string {
+  return sound === 'tini' ? TINI_FILE : sound === 'ezan' ? EZAN_FILE : 'default';
+}
 
 // ——— Metinler ———
 
