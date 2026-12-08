@@ -174,6 +174,9 @@ test('rizesporSnapshot: başlamamış maçta skor yok, oynanan maçta "2 – 1"'
   const post = rizesporSnapshot(match({ state: 'post', homeScore: 2, awayScore: 1, status: 'MS', result: 'G' }), NOW);
   assert.equal(post.score, '2 – 1');
   assert.equal(post.result, 'G');
+  // Saati açıklanmamış maç widget'a işaretiyle gider (saat ve geri sayım gösterilmez).
+  assert.equal(pre.timeTbd, false);
+  assert.equal(rizesporSnapshot(match({ timeTbd: true }), NOW).timeTbd, true);
 });
 
 test('rizesporSnapshot: gerçek ESPN fikstürüyle çalışır', () => {

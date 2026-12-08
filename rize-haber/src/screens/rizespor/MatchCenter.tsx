@@ -18,7 +18,7 @@ import { Icon } from '../../components/Icon';
 import { SegmentedTabs, type Segment } from '../../components/SegmentedTabs';
 import { useReducedMotion, useAnimatedValue } from '../../components/motion';
 import { fetchMatchDetail } from '../../rizespor/api';
-import { clock, dayLabel, longKickoff, shortName } from '../../rizespor/format';
+import { clock, dayLabel, kickoffClock, longKickoff, shortName } from '../../rizespor/format';
 import { awaitingKickoff, detectMoments, liveMinute, matchProgress, momentText, pollDelay } from '../../rizespor/live';
 import { CLUB_COLORS, RIZESPOR_ID, STAT_GROUPS, shortTeamName } from '../../rizespor/names';
 import type { FormGame, Lineup, LineupPlayer, Match, MatchDetail, MatchEvent, StandingRow, TeamStat } from '../../rizespor/parse';
@@ -232,7 +232,7 @@ function MatchCenterBody({ initial, standings, onClose }: { initial: Match; stan
             </View>
             <View style={styles.center}>
               {match.state === 'pre' ? (
-                <Text style={styles.vs}>{clock(match.date)}</Text>
+                <Text style={styles.vs}>{kickoffClock(match)}</Text>
               ) : (
                 <Animated.Text
                   style={[styles.score, { transform: [{ scale: scoreBump }] }]}
@@ -258,7 +258,7 @@ function MatchCenterBody({ initial, standings, onClose }: { initial: Match; stan
           </View>
           {live ? <ProgressBar progress={matchProgress(match, elapsed)} /> : null}
           <Text style={styles.meta}>
-            {longKickoff(match.date)}
+            {longKickoff(match.date, undefined, match.timeTbd)}
             {match.venue ? ` · ${match.venue}` : ''}
           </Text>
         </SafeAreaView>
@@ -346,7 +346,7 @@ function GoalList({ events }: { events: MatchEvent[] }) {
 function SummaryTab({ detail, match, live, elapsed, waiting }: { detail: MatchDetail; match: Match; live: boolean; elapsed: number; waiting: boolean }) {
   const { colors, fs } = useTheme();
   const info: [string, string][] = [
-    ['Başlama', longKickoff(match.date)],
+    ['Başlama', longKickoff(match.date, undefined, match.timeTbd)],
     ...(match.venue ? ([['Stadyum', match.venue]] as [string, string][]) : []),
     ...(detail.referee ? ([['Hakem', detail.referee]] as [string, string][]) : []),
     ...(detail.attendance ? ([['Seyirci', detail.attendance.toLocaleString('tr-TR')]] as [string, string][]) : []),
@@ -358,7 +358,9 @@ function SummaryTab({ detail, match, live, elapsed, waiting }: { detail: MatchDe
           <Text style={{ color: colors.textMuted, fontSize: fs(14), textAlign: 'center', lineHeight: fs(20) }}>
             {waiting
               ? 'Başlama düdüğü bekleniyor. Maç başladığı anda skor ve dakika burada canlı akar.'
-              : `Maç henüz başlamadı. Başlama saati ${clock(match.date)}; kadrolar genellikle maçtan yaklaşık bir saat önce açıklanır. Rekabet bölümünde iki takımın formuna bakabilirsiniz.`}
+              : match.timeTbd
+                ? 'Maçın günü belli, başlama saati henüz açıklanmadı. Saat açıklanınca burada görünür; Rekabet bölümünde iki takımın formuna bakabilirsiniz.'
+                : `Maç henüz başlamadı. Başlama saati ${clock(match.date)}; kadrolar genellikle maçtan yaklaşık bir saat önce açıklanır. Rekabet bölümünde iki takımın formuna bakabilirsiniz.`}
           </Text>
         </Card>
       ) : null}

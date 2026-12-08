@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon';
 import { PressableScale } from '../../components/motion';
 import { pressFeedback, successFeedback } from '../../haptics';
 import { setMatchFeature } from '../../notifications';
-import { countdownParts, longKickoff } from '../../rizespor/format';
+import { TBD_CLOCK, countdownParts, longKickoff } from '../../rizespor/format';
 import { liveMinute, matchProgress } from '../../rizespor/live';
 import { CLUB_COLORS, RIZESPOR_ID } from '../../rizespor/names';
 import type { Match } from '../../rizespor/parse';
@@ -172,7 +172,10 @@ export default function NextMatchHero({
 
   const cd = countdownParts(match.date.getTime() - now);
   // "Cuma, 27 Kas · 20:00" → gün ve saat ayrı satırlarda (saat büyük).
-  const [dayText, timeText] = longKickoff(match.date, new Date(now)).split(' · ');
+  const [dayText, clockText] = longKickoff(match.date, new Date(now)).split(' · ');
+  // Saati açıklanmamış maç: kaynağın yer tutucu saati gösterilmez, geri sayım da kurulmaz.
+  const tbd = mode === 'next' && !!match.timeTbd;
+  const timeText = tbd ? TBD_CLOCK : clockText;
   const crest = (id: string, abbr: string) => (
     <View style={[styles.crest, id === RIZESPOR_ID && styles.crestUs]}>
       <Text style={[styles.crestText, id === RIZESPOR_ID && styles.crestTextUs]}>{id === RIZESPOR_ID ? 'ÇRS' : abbr.slice(0, 3) || '?'}</Text>
@@ -236,7 +239,11 @@ export default function NextMatchHero({
 
         {mode === 'live' ? <ProgressBar progress={matchProgress(match, now - dataAt)} /> : null}
 
-        {mode === 'next' && match.date.getTime() <= now ? (
+        {tbd ? (
+          <View style={[styles.kickoffSoon, { paddingHorizontal: 12 }]} accessibilityLabel="Maç saati henüz açıklanmadı">
+            <Text style={[styles.kickoffSoonText, { flexShrink: 1, textAlign: 'center' }]}>Maç saati henüz açıklanmadı · açıklanınca geri sayım başlar</Text>
+          </View>
+        ) : mode === 'next' && match.date.getTime() <= now ? (
           <View style={styles.kickoffSoon}>
             <LivePulse color="#FFFFFF" size={8} />
             <Text style={styles.kickoffSoonText}>Başlama düdüğü bekleniyor · skor burada canlı akacak</Text>

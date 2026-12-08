@@ -91,6 +91,8 @@ export type RizesporSnapshot = {
   status: string;
   /** Başlama saati (epoch ms). */
   kickoff: number;
+  /** Günü belli, saati açıklanmadı: `kickoff` yer tutucudur, saat ve geri sayım gösterilmez. */
+  timeTbd: boolean;
   venue: string | null;
   rizesporHome: boolean;
   result: 'G' | 'B' | 'M' | null;
@@ -231,6 +233,7 @@ export function rizesporSnapshot(m: Match, savedAt: number): RizesporSnapshot {
     score: started ? `${m.homeScore} – ${m.awayScore}` : null,
     status: m.status,
     kickoff: m.date.getTime(),
+    timeTbd: !!m.timeTbd,
     venue: m.venue,
     rizesporHome: m.rizesporHome,
     result: m.result,

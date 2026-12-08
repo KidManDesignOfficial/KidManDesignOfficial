@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { countdownParts, dayLabel, shortName, signed } from '../src/rizespor/format.ts';
+import { TBD_CLOCK, clock, countdownParts, dayLabel, kickoffClock, longKickoff, shortName, signed } from '../src/rizespor/format.ts';
 import { parseSchedule } from '../src/rizespor/parse.ts';
 import { REMINDER_MINUTES, reminderText, upcomingForReminders } from '../src/rizespor/schedule.ts';
 
@@ -30,6 +30,32 @@ test('Ertelenen ya da başlamış maç için hatırlatma kurulmaz', () => {
   const now = fixtures[0].date.getTime() - 5 * 3600_000;
   const ids = upcomingForReminders([postponed, live, fixtures[2]], now).map((x) => x.match.id);
   assert.deepEqual(ids, [fixtures[2].id]);
+});
+
+test('Saati açıklanmamış maç (ESPN timeValid: false): yer tutucu saat gösterilmez, hatırlatma kurulmaz', () => {
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/espn/fixtures.json', import.meta.url), 'utf8'));
+  const events = raw.events as { date: string; timeValid?: boolean; competitions: { timeValid?: boolean }[] }[];
+  const jan17 = events.find((e) => e.date.startsWith('2027-01-17'))!;
+  const jan24 = events.find((e) => e.date.startsWith('2027-01-24'))!;
+  jan17.timeValid = false;
+  jan17.competitions[0].timeValid = false;
+  jan24.competitions[0].timeValid = false; // yalnızca karşılaşma düzeyinde işaretli olsa da sayılır
+  const ms = parseSchedule(raw);
+  const a = ms.find((m) => m.date.toISOString().startsWith('2027-01-17'))!;
+  const b = ms.find((m) => m.date.toISOString().startsWith('2027-01-24'))!;
+  const known = ms.find((m) => m.state === 'pre' && !m.date.toISOString().startsWith('2027-01'))!;
+  assert.equal(a.timeTbd, true);
+  assert.equal(b.timeTbd, true);
+  assert.equal(known.timeTbd, false);
+  assert.ok(ms.filter((m) => m.state === 'post').every((m) => m.timeTbd === false), 'biten maç hiçbir zaman saatsiz sayılmaz');
+
+  assert.equal(kickoffClock(a), TBD_CLOCK);
+  assert.equal(kickoffClock(known), clock(known.date));
+  assert.match(longKickoff(a.date, new Date('2027-01-01T09:00:00Z'), true), /^Pazar, 17 Oca · saat belli değil$/);
+
+  const ids = upcomingForReminders(ms, new Date('2027-01-01T09:00:00Z').getTime()).map((x) => x.match.id);
+  assert.equal(ids.length, 4);
+  assert.ok(!ids.includes(a.id) && !ids.includes(b.id), 'saatsiz maça hatırlatma yok');
 });
 
 test('Hatırlatma metni', () => {

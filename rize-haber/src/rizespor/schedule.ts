@@ -15,7 +15,8 @@ export function reminderText(m: Match): { title: string; body: string } {
 /** Hatırlatma zamanı geçmemiş, başlamamış en yakın maçlar. Yan etkisiz; test edilir. */
 export function upcomingForReminders(fixtures: Match[], now: number, max = MAX_REMINDERS): { match: Match; at: Date }[] {
   return fixtures
-    .filter((m) => m.state === 'pre' && m.status === '')
+    // Saati açıklanmamış maça hatırlatma kurulmaz (yer tutucu saatte yanlış bildirim çıkardı).
+    .filter((m) => m.state === 'pre' && m.status === '' && !m.timeTbd)
     .map((m) => ({ match: m, at: new Date(m.date.getTime() - REMINDER_MINUTES * 60_000) }))
     .filter(({ at }) => at.getTime() > now + 60_000)
     .sort((a, b) => a.at.getTime() - b.at.getTime())

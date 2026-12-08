@@ -19,6 +19,8 @@ PKG=com.kidmandesign.rizehaber
 ACT="$PKG/.MainActivity"
 APK=$(ls apk/*.apk | head -1)
 OUT=smoke
+# İkinci deneme (altyapı kopması sonrası): ilk denemenin kayıtları ayrı klasörde saklanır.
+[ -d "$OUT" ] && mv "$OUT" "smoke-ilk-deneme"
 mkdir -p "$OUT/ekran"
 FAILS=()
 NOTES=()
@@ -124,6 +126,8 @@ DENSITY=${DENSITY:-420}
 TZ_DEV=$(adb shell getprop persist.sys.timezone | tr -d '\r')
 note "Cihaz saat dilimi: ${TZ_DEV:-?} · WebView: $(adb shell dumpsys webviewupdate 2>/dev/null | tr -d '\r' | grep -oE 'Current WebView package \(name, version\): \([^)]*\)' | grep -oE '[0-9][0-9.]+' | head -1)"
 adb shell settings put system font_scale 1.0
+# Türkiye'deki telefonlar gibi 24 saat biçimi (durum çubuğu "16:38", "4:38" değil).
+adb shell settings put system time_12_24 24 >/dev/null 2>&1 || true
 adb shell cmd uimode night no >/dev/null 2>&1 || true
 # Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok. Saat Türkiye saatidir: uygulama namaz
 # vakitlerini ve geri sayımları Türkiye saatine göre gösterir; ekran görüntüsünde ikisi tutarlı olsun (UTC'de
@@ -197,6 +201,8 @@ step_tabs() {
 
 # ——— 3. Alt ekranlar ———
 step_screens() {
+  # Normal kullanım belleği: altı sekme, koyu görünüm, büyük yazı ve internetsiz açılıştan sonra (WebView'sız).
+  mem_note "sekmeler gezildikten sonra, WebView'sız"
   go_tab rizespor
   sleep 4
   local opened=0
@@ -370,10 +376,15 @@ step_monkey() {
 }
 
 # ——— 7. Ölçümler ———
-step_measure() {
-  local mem widgets count
+# Uygulamanın toplam belleği (PSS, MB) özet satırına; $1 ölçümün ne zaman alındığı.
+mem_note() {
+  local mem
   mem=$(adb shell dumpsys meminfo "$PKG" 2>/dev/null | tr -d '\r' | grep -E "TOTAL PSS:|^ +TOTAL " | head -1 | grep -oE "[0-9]+" | head -1)
-  [ -n "$mem" ] && note "Bellek (toplam PSS): $((mem / 1024)) MB"
+  [ -n "$mem" ] && note "Bellek (toplam PSS, $1): $((mem / 1024)) MB"
+}
+step_measure() {
+  local widgets count
+  mem_note "test sonunda: 3B, oyunlar ve rastgele dokunuştan sonra"
   adb shell dumpsys gfxinfo "$PKG" 2>/dev/null | tr -d '\r' | grep -E "Total frames rendered|Janky frames" | head -2 | while read -r l; do echo "• $l (yazılımsal GPU; bilgi amaçlı)"; done
 
   adb shell dumpsys appwidget > "$OUT/appwidget.txt"
@@ -422,6 +433,12 @@ echo
 echo "===== ÖZET (API $API) ====="
 for n in "${NOTES[@]}"; do echo "• $n"; done
 echo "Ekran görüntüsü: $(find "$OUT/ekran" -name '*.png' -size +0 | wc -l)"
+# Tek sorun emülatörün kopmasıysa (uygulama hatası yok) iş akışı testi temiz bir emülatörde bir kez daha
+# dener; kopmadan önce bir uygulama hatası kaydedildiyse yeniden deneme olmaz (hata gizlenmesin).
+if [ "$LOST" = 1 ] && [ ${#FAILS[@]} -eq 1 ]; then
+  touch "$OUT/ALTYAPI_KOPTU"
+  echo "Yalnızca test altyapısı koptu; iş akışı yeniden deneyecek."
+fi
 if [ ${#FAILS[@]} -gt 0 ]; then
   echo "SONUÇ: ${#FAILS[@]} SORUN"
   for f in "${FAILS[@]}"; do echo "  - $f"; done

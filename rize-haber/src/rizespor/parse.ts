@@ -42,6 +42,11 @@ export type Match = {
   /** Rizespor açısından sonuç (yalnızca biten maçlar). */
   result: 'G' | 'B' | 'M' | null;
   rizesporHome: boolean;
+  /**
+   * Maçın günü belli, saati henüz açıklanmadı (ESPN `timeValid: false`). Kaynak bu maçlara yer tutucu
+   * bir saat koyar; o saat gösterilmez, geri sayım ve hatırlatma kurulmaz.
+   */
+  timeTbd?: boolean;
 };
 
 function parseTeam(v: unknown): TeamRef | null {
@@ -115,6 +120,7 @@ export function parseEvent(e: unknown): Match | null {
   const homeScore = state === 'pre' ? null : parseScore(get(homeC, 'score'));
   const awayScore = state === 'pre' ? null : parseScore(get(awayC, 'score'));
   const rizesporHome = home.id === RIZESPOR_ID;
+  const timeTbd = state === 'pre' && (get(e, 'timeValid') === false || get(comp, 'timeValid') === false);
 
   let result: Match['result'] = null;
   if (state === 'post' && homeScore !== null && awayScore !== null && (rizesporHome || away.id === RIZESPOR_ID)) {
@@ -138,6 +144,7 @@ export function parseEvent(e: unknown): Match | null {
     running,
     result,
     rizesporHome,
+    timeTbd,
   };
 }
 

@@ -5,7 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 import { FadeInView, PressableScale, useScrollTopOnShow } from '../../components/motion';
 import { Card, SectionTitle } from '../../components/ui';
 import { latestResults, nextMatch, type ClubData } from '../../rizespor/api';
-import { clock, signed } from '../../rizespor/format';
+import { kickoffClock, signed } from '../../rizespor/format';
 import { CLUB_COLORS, POSITION_GROUPS, RIZESPOR_ID, flagEmoji, shortTeamName } from '../../rizespor/names';
 import { GLASS } from '../../rizespor/stadium';
 import { recentForm, type Match } from '../../rizespor/parse';
@@ -377,7 +377,7 @@ export function SquadView({ data, refreshing, onRefresh }: ViewProps) {
 function MiniScore({ match }: { match: Match }) {
   const { fs } = useTheme();
   const live = match.state === 'in';
-  const score = match.state === 'pre' ? clock(match.date) : `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
+  const score = match.state === 'pre' ? kickoffClock(match) : `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessibilityLabel={`${match.home.name} ${score} ${match.away.name}, ${match.status}`}>
       <Text style={{ flex: 1, color: GLASS.text, fontSize: fs(13), textAlign: 'right' }} numberOfLines={1}>

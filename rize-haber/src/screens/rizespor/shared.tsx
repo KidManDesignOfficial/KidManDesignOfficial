@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale, useReducedMotion, useAnimatedValue } from '../../components/motion';
-import { clock, dayLabel } from '../../rizespor/format';
+import { TBD_TEXT, clock, dayLabel, kickoffClock } from '../../rizespor/format';
 import { RIZESPOR_ID } from '../../rizespor/names';
 import { GLASS } from '../../rizespor/stadium';
 import type { Match } from '../../rizespor/parse';
@@ -133,7 +133,7 @@ export function MatchRow({ match, onPress }: { match: Match; onPress: () => void
       style={styles.row}
       scaleTo={0.98}
       accessibilityRole="button"
-      accessibilityLabel={`${match.home.name} ${match.homeScore ?? ''} – ${match.awayScore ?? ''} ${match.away.name}, ${dayLabel(match.date)} ${clock(match.date)}`}
+      accessibilityLabel={`${match.home.name} ${match.homeScore ?? ''} – ${match.awayScore ?? ''} ${match.away.name}, ${dayLabel(match.date)} ${match.timeTbd ? TBD_TEXT : clock(match.date)}`}
     >
       <View style={styles.when}>
         {isLive ? (
@@ -144,7 +144,7 @@ export function MatchRow({ match, onPress }: { match: Match; onPress: () => void
         ) : (
           <>
             <Text style={styles.day}>{dayLabel(match.date).replace(' ', '\n')}</Text>
-            <Text style={styles.time}>{done ? match.status : clock(match.date)}</Text>
+            <Text style={styles.time}>{done ? match.status : kickoffClock(match)}</Text>
           </>
         )}
       </View>

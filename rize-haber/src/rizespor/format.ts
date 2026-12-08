@@ -26,11 +26,20 @@ export function dayLabel(date: Date, now: Date = new Date()): string {
   return `${DAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 
-/** "Cumartesi, 21 Kas · 16:00" */
-export function longKickoff(date: Date, now: Date = new Date()): string {
+/** Saati açıklanmamış maçın saat yeri (kaynağın yer tutucu saati gösterilmez). */
+export const TBD_CLOCK = '—';
+export const TBD_TEXT = 'saat belli değil';
+
+/** Başlama saati: "16:00"; saati açıklanmamış maçta "—". */
+export function kickoffClock(m: { date: Date; timeTbd?: boolean }): string {
+  return m.timeTbd ? TBD_CLOCK : clock(m.date);
+}
+
+/** "Cumartesi, 21 Kas · 16:00"; saati açıklanmamışsa "Cumartesi, 21 Kas · saat belli değil". */
+export function longKickoff(date: Date, now: Date = new Date(), timeTbd = false): string {
   const day = dayLabel(date, now);
   const prefix = day === 'Bugün' || day === 'Yarın' ? day : `${DAYS_LONG[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;
-  return `${prefix} · ${clock(date)}`;
+  return `${prefix} · ${timeTbd ? TBD_TEXT : clock(date)}`;
 }
 
 /** Kalan süre: { days, hours, minutes, seconds } (negatifse sıfır). */

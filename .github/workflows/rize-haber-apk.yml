@@ -164,9 +164,11 @@ jobs:
   # APK'yı Android emülatöründe açar ve gezer; çöken ya da hata veren bir sürüm "başarılı" görünmesin.
   # Üç Android sürümünde (8.0, 14 ve hedef 16) uçtan uca gezinti: scripts/smoke-test.sh.
   smoke-test:
+    name: smoke-test (API ${{ matrix.api-level }})
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # Altyapı koparsa ikinci deneme de sığsın (tek deneme ~25–35 dk).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -200,6 +202,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Emülatörde aç
+        id: ilk
+        # Emülatörün kendisi koparsa (uygulama hatası yok) ikinci deneme yapılır; sonuç en sonda denetlenir.
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -215,9 +220,42 @@ jobs:
           disable-animations: true
           script: bash rize-haber/scripts/smoke-test.sh
 
+      # Yalnızca test altyapısı koptuysa (smoke/ALTYAPI_KOPTU): temiz bir emülatörde bir kez daha.
+      - name: Emülatörde aç (altyapı koptu, ikinci deneme)
+        id: ikinci
+        if: steps.ilk.outcome == 'failure' && hashFiles('smoke/ALTYAPI_KOPTU') != ''
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ matrix.emu-extra }}
+          cores: 3
+          ram-size: 3072M
+          disable-animations: true
+          script: bash rize-haber/scripts/smoke-test.sh
+
+      # Kopmanın nedenine dair iz: sunucu belleği ve çekirdeğin bellek yetmezliği (OOM) kayıtları.
+      - name: Sunucu tanısı
+        if: always()
+        run: |
+          free -m
+          sudo dmesg 2>/dev/null | grep -iE "out of memory|oom-kill|killed process" | tail -5 || true
+          ls -la /tmp/android-runner/ 2>/dev/null | head -5 || true
+
+      - name: Sonuç
+        if: steps.ilk.outcome == 'failure' && steps.ikinci.outcome != 'success'
+        run: |
+          echo "::error::Emülatör testi başarısız (ayrıntı: smoke-test-kayitlari-api${{ matrix.api-level }})."
+          exit 1
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: smoke-test-kayitlari-api${{ matrix.api-level }}
-          path: smoke/
+          path: |
+            smoke/
+            smoke-ilk-deneme/
           retention-days: 14

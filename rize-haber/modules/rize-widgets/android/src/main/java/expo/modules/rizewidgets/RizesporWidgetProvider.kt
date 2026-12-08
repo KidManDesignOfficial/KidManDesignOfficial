@@ -77,17 +77,20 @@ class RizesporWidgetProvider : BaseWidgetProvider() {
         spoken = "Maç sonucu, $day: ${m.home} ${spokenScore(m.score)} ${m.away}.${result?.let { " $it." } ?: ""}"
       }
       else -> {
-        val started = now >= m.kickoff
+        // Saati açıklanmamış maç: kaynağın yer tutucu saati gösterilmez, geri sayım yapılmaz.
+        val tbd = m.timeTbd
+        val started = !tbd && now >= m.kickoff
         // Geri sayım yalnızca son 24 saatte; daha uzaksa gün zaten skor yerinde yazar ("Yarın", "Cmt 6 Ara").
         status = when {
           started -> "Başladı"
-          m.kickoff - now < 24 * 3600_000L -> "${TimeText.until(m.kickoff, now)} sonra"
+          !tbd && m.kickoff - now < 24 * 3600_000L -> "${TimeText.until(m.kickoff, now)} sonra"
           else -> ""
         }
-        center = clock
+        center = if (tbd) "—" else clock
         centerSub = if (started) "Başladı" else day
-        sub = m.venue ?: day
-        spoken = "Sıradaki maç: ${m.home} – ${m.away}, ${TimeText.dayLong(m.kickoff, now)} saat $clock" +
+        sub = if (tbd) "Saat belli değil" else m.venue ?: day
+        spoken = "Sıradaki maç: ${m.home} – ${m.away}, ${TimeText.dayLong(m.kickoff, now)}" +
+          (if (tbd) ", saati henüz belli değil" else " saat $clock") +
           (m.venue?.let { ", $it" } ?: "") + "." + (if (started) " Maç başladı; skor için dokunun." else "")
       }
     }

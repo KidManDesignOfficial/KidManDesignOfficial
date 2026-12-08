@@ -62,6 +62,8 @@ data class MatchData(
   val score: String?,
   val status: String,
   val kickoff: Long,
+  /** Günü belli, saati açıklanmadı: kickoff yer tutucudur. */
+  val timeTbd: Boolean,
   val venue: String?,
   val rizesporHome: Boolean,
   val result: String?,
@@ -167,6 +169,7 @@ object SnapshotStore {
     score = o.str("score"),
     status = o.optString("status"),
     kickoff = o.optLong("kickoff"),
+    timeTbd = o.optBoolean("timeTbd", false),
     venue = o.str("venue"),
     rizesporHome = o.optBoolean("rizesporHome", true),
     result = o.str("result"),
