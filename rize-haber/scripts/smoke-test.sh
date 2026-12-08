@@ -169,6 +169,22 @@ step_tabs() {
     check_alive "Sekme $t" || return
     n=$((n + 1))
   done
+  # Haber kategorileri (filtre çipleri) — mağaza görseli adayı da üretir.
+  go_tab news
+  sleep 3
+  local c f
+  for c in Spor Gündem; do
+    case "$c" in Spor) f=spor ;; *) f=gundem ;; esac
+    dump
+    if tap_el content-desc "$c"; then
+      sleep 4
+      shot "07-haberler-$f"
+      boundary_ok "Haberler / $c"
+    else
+      note "Haber kategorisi çipi bulunamadı: $c"
+    fi
+  done
+  dump && tap_el content-desc "Tümü"
   # Widget/kısayol bağlantısı uygulama açıkken gelirse (onNewIntent) çökmemeli.
   go_tab weather
   sleep 3
