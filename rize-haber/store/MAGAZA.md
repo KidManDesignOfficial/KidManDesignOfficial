@@ -21,7 +21,7 @@ anahtarıyla imzalandı” satırı görünmelidir).
 **Yayın öncesi denetim (1.30.0):** 64 bit yerel kitaplıklar 16 KB sayfa boyutuna hizalı (Play şartı) · R8
 küçültme açık, eşleme (mapping) ve yerel hata ayıklama sembolleri AAB’nin içinde (Play Console çökme
 kayıtlarını kendiliğinden okunur hâle getirir) · cihaza göre indirme boyutu yaklaşık 12–14 MB · emülatör
-testi her derlemede Android 8.0, 14 ve 16’da altı sekmeyi, oyunları, 3B Rize’yi, internetsiz açılışı, büyük
+testi her derlemede Android 8.0 (360 dp dar ekran), 14 ve 16’da (411 dp) altı sekmeyi, oyunları, 3B Rize’yi, internetsiz açılışı, büyük
 yazıyı, koyu görünümü ve 1.500 rastgele dokunuşu dener; çökme, ANR ya da JavaScript hatası derlemeyi düşürür ·
 her sekme ayrı bir hata güvencesiyle sarılı (bir bölümdeki sorun uygulamayı kapatmaz) · çevrimdışı önbellek
 sınırı 6 MB’tan 25 MB’a çıkarıldı (bugünkü kullanım ~2 MB) · kullanılmayan konum servisleri manifestten çıkarıldı.

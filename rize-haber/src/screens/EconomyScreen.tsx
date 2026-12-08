@@ -121,7 +121,7 @@ export default function EconomyScreen({ active = true, onOpenTea }: Props) {
           borderWidth: 1,
           borderRadius: 14,
           paddingVertical: 8,
-          paddingHorizontal: 10,
+          paddingHorizontal: 8,
         },
         heroStatLabel: { color: G.faint, fontSize: fs(11), fontWeight: '700', letterSpacing: 0.4 },
         heroStatValue: { color: G.text, fontSize: fs(17), fontWeight: '800', marginTop: 2 },
@@ -297,19 +297,19 @@ export default function EconomyScreen({ active = true, onOpenTea }: Props) {
           accessibilityLabel={usd ? `Dolar ${formatRate(usd.selling)} lira` : 'Piyasalar'}
         >
           <Text style={styles.heroLabel}>Dolar / TL</Text>
-          <Text style={styles.heroValue}>{usd ? `${formatRate(usd.selling)} ₺` : '—'}</Text>
+          <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{usd ? `${formatRate(usd.selling)} ₺` : '—'}</Text>
           <View style={styles.heroStats}>
             <View style={styles.heroStat}>
-              <Text style={styles.heroStatLabel}>EURO</Text>
-              <Text style={styles.heroStatValue}>{eur ? formatRate(eur.selling) : '—'}</Text>
+              <Text style={styles.heroStatLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>EURO</Text>
+              <Text style={styles.heroStatValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{eur ? formatRate(eur.selling) : '—'}</Text>
             </View>
             <View style={styles.heroStat}>
-              <Text style={styles.heroStatLabel}>GRAM ALTIN</Text>
-              <Text style={[styles.heroStatValue, styles.heroStatGold]}>{gram ? formatNumber(gram, 0) : '—'}</Text>
+              <Text style={styles.heroStatLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>GRAM ALTIN</Text>
+              <Text style={[styles.heroStatValue, styles.heroStatGold]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{gram ? formatNumber(gram, 0) : '—'}</Text>
             </View>
             <View style={styles.heroStat}>
-              <Text style={styles.heroStatLabel}>YAŞ ÇAY</Text>
-              <Text style={styles.heroStatValue}>{formatNumber(tea.current.pricePerKg)}</Text>
+              <Text style={styles.heroStatLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>YAŞ ÇAY</Text>
+              <Text style={styles.heroStatValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{formatNumber(tea.current.pricePerKg)}</Text>
             </View>
           </View>
         </HeroCard>

@@ -205,10 +205,10 @@ export default function NextMatchHero({
         <View style={styles.teams}>
           <View style={styles.team}>
             {crest(match.home.id, match.home.abbr)}
-            <Text style={styles.teamName} numberOfLines={2}>
+            <Text style={styles.teamName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
               {match.home.name}
             </Text>
-            <Text style={styles.side}>Ev sahibi</Text>
+            <Text style={styles.side} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Ev sahibi</Text>
           </View>
           <View style={styles.center}>
             {mode === 'next' ? (
@@ -227,10 +227,10 @@ export default function NextMatchHero({
           </View>
           <View style={styles.team}>
             {crest(match.away.id, match.away.abbr)}
-            <Text style={styles.teamName} numberOfLines={2}>
+            <Text style={styles.teamName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
               {match.away.name}
             </Text>
-            <Text style={styles.side}>Deplasman</Text>
+            <Text style={styles.side} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Deplasman</Text>
           </View>
         </View>
 

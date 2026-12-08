@@ -508,7 +508,15 @@ const Countdown = memo(function Countdown({
   }, [running, target, onElapsed]);
   const left = Math.max(0, Math.ceil((target - now) / 1000));
   return (
-    <Text style={style} accessibilityLabel={spokenDuration(left)} accessibilityLiveRegion="none">
+    <Text
+      style={style}
+      // Dar ekranda ya da büyük yazıda "00:30:42" iki satıra bölünmesin; sığmazsa küçülür.
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.6}
+      accessibilityLabel={spokenDuration(left)}
+      accessibilityLiveRegion="none"
+    >
       {formatCountdown(left)}
     </Text>
   );

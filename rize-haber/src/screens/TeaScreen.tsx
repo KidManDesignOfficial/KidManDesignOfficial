@@ -108,7 +108,7 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
         heroShell: { borderWidth: 1, borderColor: tint(colors, 'rgba(155,232,180,0.32)') },
         heroLabel: { color: G.soft, fontSize: fs(14), fontWeight: '600' },
         heroPriceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 },
-        heroPrice: { color: G.text, fontSize: fs(48), fontWeight: '800', letterSpacing: -1 },
+        heroPrice: { color: G.text, fontSize: fs(48), fontWeight: '800', letterSpacing: -1, flexShrink: 1 },
         heroUnit: { color: G.soft, fontSize: fs(18), fontWeight: '600' },
         badge: {
           alignSelf: 'flex-start',
@@ -217,7 +217,7 @@ export default function TeaScreen({ active = true }: { active?: boolean }) {
           <TeaGlass running={active} />
           <Text style={styles.heroLabel}>Yaş Çay Alım Fiyatı</Text>
           <View style={styles.heroPriceRow}>
-            <Text style={styles.heroPrice}>{formatNumber(data.current.pricePerKg)} ₺</Text>
+            <Text style={styles.heroPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{formatNumber(data.current.pricePerKg)} ₺</Text>
             <Text style={styles.heroUnit}>/ kg</Text>
           </View>
           {change ? (

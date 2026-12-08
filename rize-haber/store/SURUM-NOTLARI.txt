@@ -1,6 +1,7 @@
 <tr-TR>
 Rize Haber 1.30.0 🍃
 • Daha sağlam: bir bölümde beklenmeyen bir sorun olursa uygulama kapanmaz, “Yeniden dene” seçeneği çıkar.
+• Küçük ekranlarda ve büyük yazı boyutunda fiyatlar, geri sayım ve takım adları artık bölünmüyor.
 • Namaz vakti bildirimine Ezan sesi seçeneği (İmsakiye → Vakit bildirimi → Ses).
 • 3B Rize önizlemesinde trafik ışıkları, akan araçlar ve yayalar; gece farlar yanar.
 • Haberler, Rizespor, yaş çay fiyatı, döviz-altın, hava durumu, namaz vakitleri ve ana ekran widget’ları tek uygulamada.

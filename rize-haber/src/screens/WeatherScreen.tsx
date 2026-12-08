@@ -309,7 +309,7 @@ export default function WeatherScreen({
                   {location.elevation != null ? ` · ${location.elevation.toLocaleString('tr-TR')} m` : ''}
                 </Text>
               ) : null}
-              <Text style={styles.temp}>{Math.round(current.temperature)}°</Text>
+              <Text style={styles.temp} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{Math.round(current.temperature)}°</Text>
               <Text style={styles.label}>{now.label}</Text>
               {today ? (
                 <Text style={styles.hilo}>

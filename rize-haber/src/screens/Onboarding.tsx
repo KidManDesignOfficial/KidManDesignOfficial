@@ -48,7 +48,10 @@ const GREEN = '#1B6B3A';
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const { settings, updateSettings, fs } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // Kısa ekranlarda (ör. 1080×1920 / 420 dpi = 731 dp) karşılama sayfasındaki dört özellik kartı tek ekrana
+  // sığsın diye logo ve aralıklar sıkılaştırılır; uzun ekranlarda düzen aynen kalır.
+  const compact = height < 800;
   const reduced = useReducedMotion();
   const [page, setPage] = useState(0);
   const [matchReminders, setMatchReminders] = useState(true);
@@ -109,17 +112,17 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         skip: { color: 'rgba(255,255,255,0.85)', fontSize: fs(15), fontWeight: '700' },
         track: { flex: 1, flexDirection: 'row' },
         page: { paddingHorizontal: 24 },
-        logo: { width: 132, height: 132, alignSelf: 'center', marginTop: 12 },
-        h1: { color: '#FFFFFF', fontSize: fs(30), fontWeight: '900', textAlign: 'center', marginTop: 12 },
+        logo: { width: compact ? 84 : 132, height: compact ? 84 : 132, alignSelf: 'center', marginTop: compact ? 0 : 12 },
+        h1: { color: '#FFFFFF', fontSize: fs(30), fontWeight: '900', textAlign: 'center', marginTop: compact ? 6 : 12 },
         h2: { color: '#FFFFFF', fontSize: fs(26), fontWeight: '900', marginTop: 8 },
         lead: { color: 'rgba(255,255,255,0.88)', fontSize: fs(16), lineHeight: fs(23), textAlign: 'center', marginTop: 8 },
         sub: { color: 'rgba(255,255,255,0.85)', fontSize: fs(15), lineHeight: fs(22), marginTop: 6 },
-        features: { marginTop: 24, gap: 12 },
+        features: { marginTop: compact ? 16 : 24, gap: compact ? 8 : 12, paddingBottom: 12 },
         feature: {
           flexDirection: 'row',
           alignItems: 'center',
           gap: 14,
-          padding: 14,
+          padding: compact ? 11 : 14,
           borderRadius: 16,
           backgroundColor: 'rgba(255,255,255,0.12)',
         },
@@ -183,7 +186,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         buttonText: { color: GREEN, fontSize: fs(17), fontWeight: '900' },
         note: { color: 'rgba(255,255,255,0.75)', fontSize: fs(12), textAlign: 'center', lineHeight: fs(17) },
       }),
-    [fs],
+    [fs, compact],
   );
 
   const opacity = enter;

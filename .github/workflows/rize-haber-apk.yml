@@ -170,7 +170,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 34, 36]
+        # Emülatörün kendi donanım profili (ekran 1080×1920): API 26 en yaygın dar ekran genişliği olan
+        # 360 dp'yi (480 dpi), API 34 ve 36 ise 411 dp'yi (420 dpi; mağaza ekran görüntüleri buradan) dener.
+        include:
+          - api-level: 26
+            profile: Nexus 5
+          - api-level: 34
+            profile: pixel_2
+          - api-level: 36
+            profile: pixel_2
     steps:
       - uses: actions/checkout@v4
 
@@ -191,6 +199,11 @@ jobs:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
+          # `wm size` ile ekranı sonradan büyütmek yazılımsal GPU'da emülatörü düşürüyordu (API 34/36);
+          # gerçek telefon ölçüsü bu yüzden profille verilir.
+          profile: ${{ matrix.profile }}
+          cores: 3
+          ram-size: 3072M
           disable-animations: true
           script: bash rize-haber/scripts/smoke-test.sh
 
