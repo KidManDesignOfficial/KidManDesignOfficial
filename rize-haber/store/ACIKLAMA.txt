@@ -8,56 +8,50 @@ Rize Haber, Rize’ye dair her gün baktığınız şeyleri tek uygulamada topla
 • İsteğe bağlı yeni haber bildirimleri; internet yokken son yüklenen haberler görüntülenir
 
 ⚽ ÇAYKUR RİZESPOR
-• Sıradaki maç için saniye saniye geri sayım
-• “🍵 Çayını demle, maç başlıyor!” – maç öncesi hatırlatma
-• Canlı takip: maç sırasında skor ve dakika kendiliğinden güncellenir; golde havai fişek
-• Fikstür, sonuçlar, son 5 maç formu, sezon özeti
-• Süper Lig puan durumu, kadro ve takım liderleri
+• Sıradaki maç için geri sayım ve “🍵 Çayını demle, maç başlıyor!” hatırlatması
+• Canlı takip: skor ve dakika kendiliğinden güncellenir; golde havai fişek
+• Fikstür, sonuçlar, son 5 maç formu, Süper Lig puan durumu, kadro ve takım liderleri
 • Maç Merkezi: maç akışı, ilk 11’ler, istatistikler ve iki takımın geçmiş karşılaşmaları
 
 🍃 YAŞ ÇAY ALIM FİYATI
-• Resmî kaynaklarda ilan edilen güncel yaş çay alım fiyatı ve ilan tarihi
+• Resmî olarak ilan edilen güncel yaş çay alım fiyatı, ilan tarihi ve yıllara göre fiyat grafiği
 • Teslim ettiğiniz miktarın tutarını hesaplayan hesaplayıcı
 • Mini oyunlar: Çay Hasadı ve Çay Bahçem kafe işletmesi
-• Yıllara göre fiyat grafiği ve önceki yıla göre değişim
 
 💱 EKONOMİ
-• TCMB döviz kurları: dolar, euro, sterlin ve diğerleri (alış/satış)
-• Gram ve ons altın
+• TCMB döviz kurları (alış/satış), gram ve ons altın
 • Döviz çevirici; internet yokken son veriler
 
 🌦️ HAVA DURUMU
 • Rize’nin 12 ilçesi, Ayder ve yaklaşık 480 köy, belde ve yayla için anlık, saatlik ve 7 günlük tahmin
 • Köyleri eski adlarıyla da arayabilirsiniz
-• Havaya göre canlanan ekran: güneş, ay ve yıldızlar, bulut, yağmur, kar, sis ve şimşek
-• İsteğe bağlı yağmur sesi
+• Havaya göre canlanan ekran: güneş, ay ve yıldızlar, bulut, yağmur, kar, sis ve şimşek; isteğe bağlı yağmur sesi
 
 🌙 NAMAZ VAKİTLERİ VE İMSAKİYE
-• Rize’nin 12 ilçesinin tamamı için Diyanet İşleri Başkanlığı’nın resmî vakitleri
-• Geri sayım, hicri tarih, aylık imsakiye
-• İsteğe bağlı sesli vakit bildirimi
-• Ramazan’da sahur ve iftar sayacı, Ramazan imsakiyesi, bayram günleri
+• Rize’nin 12 ilçesinin tamamı için Diyanet İşleri Başkanlığı’nın yayımladığı vakitler
+• Geri sayım, hicri tarih, aylık imsakiye; Ramazan’da sahur ve iftar sayacı, bayram günleri
+• İsteğe bağlı vakit bildirimi: vakit tınısı, ezan sesi ya da telefonunuzun sesi
 • İnternet yokken de çalışır: bir yıllık vakitler uygulamanın içindedir
 
 📱 ANA EKRAN WIDGET’LARI
-• Uygulamayı açmadan bakın: Hava Durumu, Son Haberler, Döviz-Altın-Çay ve Çaykur Rizespor widget’ları
-• Hızlı Erişim widget’ı ile Haberler, Rizespor, Çay, Ekonomi ve Hava’ya tek dokunuş
-• Widget’a dokunduğunuz haber ya da sekme doğrudan açılır
-• Her boyuta uyan düzen: widget’ı ana ekranda büyütüp küçültün, içerik kendiliğinden yerleşir; Rizespor widget’ı skor tabelası görünümünde
-• Uygulamadaki renk, açık/koyu görünüm ve yazı boyutunu kullanır; ekran okuyucu (TalkBack) ile tam cümleler halinde okunur
+• Uygulamayı açmadan bakın: Hava Durumu, Son Haberler, Döviz-Altın-Çay, Çaykur Rizespor ve Hızlı Erişim
+• Her boyuta uyan düzen; dokunduğunuz haber ya da sekme doğrudan açılır
+• Uygulamadaki renk, görünüm ve yazı boyutunu kullanır; TalkBack ile tam cümleler halinde okunur
 • Uygulama simgesine basılı tutunca açılan kısayollar
 
+🏙️ 3B RİZE (ÖNİZLEME)
+• Rize Merkez’in gerçek binaları, yolları ve arazisiyle kurulan 3B model (ilk açılışta internet gerekir)
+• Güneşin gerçek konumuyla gece ve gündüz, yağmur ve sis; trafik ışıkları, araçlar ve yayalar
+
 🎨 SİZE GÖRE
-• Açık, koyu veya telefonunuza uyan (sistem) görünüm
-• Her sekme için ayrı arka plan sahnesi: Yıldızlı Kaçkar, Karadeniz fırtınası, Yayla sisi, Tribün ışıkları, Demlik buharı, Altın tozu, Kaçkar sırtları ve daha fazlası
-• Yedi vurgu rengi; büyük ve çok büyük yazı boyutu
-• Tek renk düzeni: uygulamanın tamamı seçtiğiniz rengin tonlarında; Grafit ile siyah-beyaz
-• Hareketli arka planları ve titreşimi isterseniz kapatın; açılış sekmesini siz seçin
+• Açık, koyu veya telefonunuza uyan görünüm; yedi vurgu rengi ve tek renk düzeni
+• Her sekme için ayrı arka plan sahnesi: Yıldızlı Kaçkar, Karadeniz fırtınası, Yayla sisi, Tribün ışıkları ve daha fazlası
+• Büyük ve çok büyük yazı boyutu; hareketli arka planları ve titreşimi isterseniz kapatın
 
 🔒 GİZLİLİK
 Hesap gerekmez. Reklam yoktur. Kişisel veri toplanmaz; ayarlarınız ve kaydettikleriniz yalnızca telefonunuzda saklanır.
 
 ℹ️ BİLGİLENDİRME
-Rize Haber bağımsız bir uygulamadır; herhangi bir kamu kurumu (Diyanet İşleri Başkanlığı dahil), Çaykur Rizespor veya ÇAYKUR ile bağlantılı değildir. Haber başlıkları Google Haberler üzerinden, kaynak yayın kuruluşları belirtilerek gösterilir; haberlerin hakları ilgili yayın kuruluşlarına aittir. Hava durumu verisi Open-Meteo’dan, maç ve puan durumu verileri ESPN’den, döviz kurları TCMB’den, altın fiyatı gold-api.com’dan alınır ve gecikmeli olabilir. Namaz vakitleri Diyanet İşleri Başkanlığı’nın yayımladığı vakitlerdir. Piyasa bilgileri bilgi amaçlıdır, yatırım tavsiyesi değildir. Resmî bilgiler ilgili kurumların yayımladığı kaynaklardan derlenir ve uygulama içinde kaynak bağlantılarıyla sunulur.
+Rize Haber bağımsız bir uygulamadır; herhangi bir kamu kurumu (Diyanet İşleri Başkanlığı dahil), Çaykur Rizespor veya ÇAYKUR ile bağlantılı değildir. Haber başlıkları Google Haberler üzerinden, kaynak yayın kuruluşları belirtilerek gösterilir; haberlerin hakları ilgili yayın kuruluşlarına aittir. Hava durumu Open-Meteo’dan, maç ve puan durumu ESPN’den, döviz kurları TCMB’den, altın fiyatı gold-api.com’dan alınır ve gecikmeli olabilir. Namaz vakitleri Diyanet İşleri Başkanlığı’nın yayımladığı vakitlerdir. Piyasa bilgileri yatırım tavsiyesi değildir. 3B model verisi: © OpenStreetMap katkıda bulunanlar (ODbL), arazi AWS Terrain Tiles.
 
 Görüş ve önerileriniz için: Ayarlar → İletişim

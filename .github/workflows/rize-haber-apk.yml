@@ -48,7 +48,11 @@ jobs:
           npm run lint
 
       - name: Android projesini oluştur
-        run: npx expo prebuild --platform android --no-install
+        run: |
+          npx expo prebuild --platform android --no-install
+          # Yapılandırma eklentisi uygulanmış olmalı (AsyncStorage sınırı 6 MB'tan yükseltildi).
+          grep -qx 'AsyncStorage_db_size_in_MB=25' android/gradle.properties \
+            || { echo "::error::AsyncStorage_db_size_in_MB gradle.properties içinde yok"; exit 1; }
 
       # Kalıcı imza anahtarı depo Secrets'ta tanımlıysa onu kullan; değilse hata ayıklama anahtarıyla
       # derlemeye devam et ve uyar. Şifreler hiçbir dosyaya ya da kayda yazılmaz.

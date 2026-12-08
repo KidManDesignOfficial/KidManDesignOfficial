@@ -14,9 +14,17 @@ Yüklenecek paket: GitHub → Actions → son başarılı **Rize Haber APK** ça
 **`rize-haber-aab-google-play`** (içinden çıkan `.aab` dosyası). APK değil, **AAB** yüklenir.
 AAB 90 gün saklanır; süresi geçtiyse aynı sayfada **Re-run all jobs** ile yeniden üretin.
 
-**Güncel paket:** sürüm adı **1.29.0**, sürüm kodu **43**, hedef Android 16 (API 36), Play’in yeni uygulama
+**Güncel paket:** sürüm adı **1.30.0**, sürüm kodu **44**, hedef Android 16 (API 36), Play’in yeni uygulama
 şartını karşılar. Paket kalıcı **Rize Haber** anahtarıyla imzalanır (derleme kaydında “✅ AAB kalıcı Rize Haber
 anahtarıyla imzalandı” satırı görünmelidir).
+
+**Yayın öncesi denetim (1.30.0):** 64 bit yerel kitaplıklar 16 KB sayfa boyutuna hizalı (Play şartı) · R8
+küçültme açık, eşleme (mapping) ve yerel hata ayıklama sembolleri AAB’nin içinde (Play Console çökme
+kayıtlarını kendiliğinden okunur hâle getirir) · cihaza göre indirme boyutu yaklaşık 12–14 MB · emülatör
+testi her derlemede Android 8.0, 14 ve 16’da altı sekmeyi, oyunları, 3B Rize’yi, internetsiz açılışı, büyük
+yazıyı, koyu görünümü ve 1.500 rastgele dokunuşu dener; çökme, ANR ya da JavaScript hatası derlemeyi düşürür ·
+her sekme ayrı bir hata güvencesiyle sarılı (bir bölümdeki sorun uygulamayı kapatmaz) · çevrimdışı önbellek
+sınırı 6 MB’tan 25 MB’a çıkarıldı (bugünkü kullanım ~2 MB) · kullanılmayan konum servisleri manifestten çıkarıldı.
 
 ### Başlamadan önce (5 dakika)
 
@@ -25,6 +33,9 @@ anahtarıyla imzalandı” satırı görünmelidir).
 - [ ] GitHub → Settings → Secrets’ta `RIZE_KEYSTORE_BASE64` ve `RIZE_KEYSTORE_PASSWORD` tanımlı (derleme bunu doğrular).
 - [ ] 12’den fazla testçi adayınızın Gmail adresi hazır (aile, arkadaş, Rizespor/Rize grupları).
 - [ ] Ödeme için banka/kredi kartı (25 $ tek seferlik kayıt ücreti) ve kimlik kartı/pasaport.
+- [ ] Bu daldaki değişiklikler **varsayılan dala birleştirildi** (“Birleştir”). Gizlilik politikası bağlantısı,
+      çay fiyatı ve 3B harita güncellemeleri varsayılan daldaki dosyaları gösterir; birleştirilmeden Play’e
+      verilen gizlilik politikası bağlantısı eski metni açar.
 
 ---
 
@@ -60,8 +71,8 @@ Tavsiye: güvenlik payı için **15–20 kişi** davet edin.
 | Alan | Değer |
 |---|---|
 | Uygulama adı (en fazla 30) | `Rize Haber` |
-| Kısa açıklama (en fazla 80) | `Rize’nin haberleri, yaş çay fiyatı, Rizespor, döviz-altın ve hava durumu.` (73 karakter) |
-| Tam açıklama (en fazla 4000) | `ACIKLAMA.txt` dosyasının tamamı (3.412 karakter) |
+| Kısa açıklama (en fazla 80) | `Rize’nin haberleri, Rizespor, çay fiyatı, döviz-altın, hava ve namaz vakitleri.` (79 karakter) |
+| Tam açıklama (en fazla 4000) | `ACIKLAMA.txt` dosyasının tamamı (3.655 karakter) |
 | Uygulama simgesi | `uygulama-simgesi-512.png` |
 | Öne çıkan görsel | `one-cikan-gorsel-1024x500.png` |
 | Telefon ekran görüntüleri | `ekran-goruntuleri/` içindeki 8 dosya, numara sırasıyla |
@@ -90,6 +101,8 @@ kaydındaki “İzinleri listele” adımı bunu her sürümde denetler.)
   - Kullanıcılar birbirleriyle **iletişim kuramaz**, içerik **paylaşamaz/yükleyemez** (paylaş düğmesi yalnızca telefonun paylaşım menüsünü açar).
   - **Konum izni yok**, **uygulama içi satın alma yok**, **kumar yok**, **reklam yok**.
   - Uygulama kendi şiddet/cinsellik içeriği üretmez; üçüncü taraf haber başlıkları gösterir (asayiş haberleri olabilir).
+  - Çay sekmesindeki iki mini oyun (Çay Hasadı, Çay Bahçem) şiddet, kumar/şans oyunu, gerçek parayla satın alma ya
+    da sohbet içermez; oyun içi “para” yalnızca oyunun kendi puanıdır. “Simüle kumar” sorusuna **Hayır**.
 
 ### Hedef kitle ve içerik
 - Hedef yaş grubu: **18 ve üzeri** (haber uygulaması; çocuklara yönelik değil).
@@ -115,13 +128,22 @@ durumla yanıtlayın. Uygulama zaten kurallara uyuyor: her haberde kaynak var, i
 Gerekçe (form açıklaması isterse): Uygulamada hesap, analitik, reklam ve konum izni yoktur. Ayarlar ve
 kaydedilen haberler yalnızca cihazda saklanır. İçerik (haber, hava, maç, çay fiyatı, döviz ve altın) herkese
 açık servislerden okunur; bu isteklerde kullanıcıya ait veri gönderilmez (hava isteğinde yalnızca listeden
-seçilen yerin bilinen koordinatı gider, telefonun konumu değil). Tüm bağlantılar HTTPS’tir.
+seçilen yerin bilinen koordinatı gider, telefonun konumu değil). 3B Rize önizlemesi açıldığında çizim
+kitaplığı jsDelivr’den indirilir; bu istekte de kullanıcı verisi yoktur. Tüm bağlantılar HTTPS’tir.
+
+Not: Pakette bildirim kütüphanesinin getirdiği Firebase Cloud Messaging bileşeni vardır, ancak uygulamada
+Firebase yapılandırması (`google-services.json`) **yoktur**; bileşen başlatılmaz, sunucu bildirimi, cihaz
+kimliği ya da analitik verisi oluşmaz. Bütün bildirimler telefonda üretilir. Bu yüzden Veri güvenliği yanıtı
+“Hayır” olarak kalır.
 
 Paketteki izinler (derleme kaydı → “İzinleri listele”): İnternet, bildirim, titreşim, ses ayarları (yağmur
 sesi), açılışta başlama ve arka plan işi (bildirimler için), alarmlar ve hatırlatıcılar
 (`SCHEDULE_EXACT_ALARM`: namaz vakti bildiriminin vakit girdiği dakikada çalması için; kullanıcı açar, Play beyanı
 gerektirmez. `USE_EXACT_ALARM` kullanılmaz). Konum, mikrofon, kamera, depolama ve reklam
-kimliği **yoktur**.
+kimliği **yoktur**. `FOREGROUND_SERVICE` izni arka plan iş kütüphanesinden (WorkManager) gelir; pakette
+hiçbir `FOREGROUND_SERVICE_*` türü yoktur, bu yüzden Play’in “Ön plan hizmeti izinleri” beyanı **istenmez**
+(istenirse: “Uygulamam ön plan hizmeti kullanmıyor”). Konum servisleri 1.30.0’dan itibaren manifestten
+çıkarılmıştır.
 
 ### Diğer beyanlar
 Devlet uygulaması: **Hayır** · Finansal özellikler: **Yok** (Ekonomi sekmesi yalnızca TCMB kurlarını ve altın
@@ -134,7 +156,7 @@ COVID-19 izleme: **Hayır** · Fotoğraf/video izni: **Kullanılmıyor**
    kullanıcılarının Gmail adreslerini ekleyin (en az 12, öneri 15–20).
 2. **Ülkeler/bölgeler:** Türkiye (isterseniz tümü).
 3. **Yeni sürüm oluştur** → Play Uygulama İmzalama’yı kabul edin → `.aab` dosyasını yükleyin →
-   Sürüm adı `1.29.0` · Sürüm notları: `SURUM-NOTLARI.txt`.
+   Sürüm adı `1.30.0` · Sürüm notları: `SURUM-NOTLARI.txt`.
 4. **İncelemeye gönder.** Onaylanınca “Katılım bağlantısı”nı testçilere gönderin (aşağıdaki mesaj).
 5. Testçiler bağlantıdan **teste katılmalı ve uygulamayı Play Store’dan indirmeli**. 14 gün boyunca
    testten ayrılmamalılar; arada uygulamayı açıp kullanmaları yeterli.
@@ -142,7 +164,7 @@ COVID-19 izleme: **Hayır** · Fotoğraf/video izni: **Kullanılmıyor**
 ### Testçi davet mesajı (WhatsApp vb. için)
 
 > Merhaba! Rize için bir uygulama hazırladım: **Rize Haber** 🍃
-> Rize’nin haberleri, yaş çay fiyatı, Rizespor maçları, döviz-altın ve hava durumu tek yerde.
+> Rize’nin haberleri, yaş çay fiyatı, Rizespor maçları, döviz-altın, hava durumu ve namaz vakitleri tek yerde.
 > Google Play’de yayınlayabilmem için 14 gün test etmen gerekiyor. 2 dakikalık iş:
 > 1) Şu bağlantıdan teste katıl: [KATILIM BAĞLANTISI]
 > 2) Aynı sayfadaki “Google Play’den indir” ile uygulamayı yükle
@@ -152,17 +174,32 @@ COVID-19 izleme: **Hayır** · Fotoğraf/video izni: **Kullanılmıyor**
 ## 6. Üretime (herkese açık) geçiş
 
 İpucu: Google, testçilerin uygulamayı gerçekten kullanmasına da bakar. 14 gün içinde 1–2 kez testçilere
-hatırlatma atın ve en az bir küçük güncelleme (ör. 1.17.2) kapalı teste yükleyin; “geri bildirime göre
+hatırlatma atın ve en az bir küçük güncelleme (ör. 1.30.1) kapalı teste yükleyin; “geri bildirime göre
 geliştirildi” diyebilmek üretim başvurusunu kolaylaştırır.
 
 14 gün dolunca Play Console’da **Kontrol paneli → Üretim erişimine başvur**. Kısa bir anket gelir
 (testçilerin geri bildirimi, uygulamanın hazır olduğu vb.). Onay genellikle **7 gün içinde** gelir.
 Ardından **Üretim → Yeni sürüm** → aynı AAB’yi seçin → yayınlayın.
 
+### Ön lansman raporu ve yayın sonrası izleme
+
+- **Ön lansman raporu** (Test → Ön lansman raporu): Play, kapalı teste yüklenen her AAB’yi birkaç gerçek
+  cihazda otomatik açıp gezer. Raporda “Çökme” ya da “ANR” varsa üretime geçmeden önce bildirin; erişilebilirlik
+  önerileri (küçük dokunma alanı, kontrast) engel değildir.
+- **Büyük ekranlar:** Uygulama dikey kullanıma göre tasarlandı. Android 16 tabletlerde ve katlanabilirlerde
+  yön kilidini yok saydığı için Play Console “büyük ekran kalitesi” önerisi gösterebilir; bu yayını
+  engellemez. Telefonlarda dikey kullanım aynen sürer.
+- **Android vitals** (Kalite → Android vitals): Google’ın “kötü davranış” eşikleri kullanıcıların yaşadığı
+  çökme oranı için **%1,09**, ANR oranı için **%0,47**’dir; aşılırsa uygulama mağazada daha az gösterilir.
+  İlk haftalarda haftada bir bakın. Çökme kayıtları R8 eşleme dosyası AAB’de olduğu için okunur gelir.
+- **Geliştirici doğrulaması:** Google’ın Android geliştirici doğrulama şartını Play’de yayın yapanlar Play
+  Console’daki kimlik doğrulamasıyla karşılar; Console ek bir adım (ör. paket adını hesaba bağlama) isterse
+  ekrandaki yönergeyi izleyin.
+
 ## 7. Sonraki güncellemeler
 
 1. Kodda değişiklik → GitHub derlemesi otomatik çalışır → yeni `rize-haber-aab-google-play`.
-2. Her güncellemede `app.json` içindeki `version` (ör. 1.17.2) ve `android.versionCode` (bir öncekinden
+2. Her güncellemede `app.json` içindeki `version` (ör. 1.30.1) ve `android.versionCode` (bir öncekinden
    büyük tam sayı) artırılmalıdır.
 3. Play Console → Üretim → Yeni sürüm → AAB’yi yükleyin → sürüm notları → yayınlayın.
 

@@ -20,6 +20,12 @@ function pngSize(path: string): [number, number] {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
+/** PNG bit derinliği ve renk türü (IHDR). Renk türü 2 = RGB (alfa kanalı yok), 6 = RGBA. */
+function pngColor(path: string): [number, number] {
+  const b = readFileSync(new URL(path, root));
+  return [b[24], b[25]];
+}
+
 test('konum izni yalnızca Keşfet açıkken pakette; reklam kimliği her zaman engelli', () => {
   const coarse = 'android.permission.ACCESS_COARSE_LOCATION';
   assert.equal(blocked.includes(coarse), !discoverEnabled, 'Keşfet kapalıysa konum izni engellenir, açıksa engellenmez');
@@ -50,7 +56,7 @@ test('gizlilik politikası uygulamanın bağlandığı her veri servisini listel
       .map((e) => (e.isDirectory() ? src(`${dir}${e.name}/`) : /\.tsx?$/.test(e.name) ? read(`${dir}${e.name}`) : ''))
       .join('\n');
   const code = src('src/');
-  for (const host of ['news.google.com', 'api.open-meteo.com', 'site.web.api.espn.com', 'raw.githubusercontent.com', 'www.tcmb.gov.tr', 'api.gold-api.com', 'ezanvakti.imsakiyem.com', 'ezanvakti.emushaf.net']) {
+  for (const host of ['news.google.com', 'api.open-meteo.com', 'site.web.api.espn.com', 'raw.githubusercontent.com', 'www.tcmb.gov.tr', 'api.gold-api.com', 'ezanvakti.imsakiyem.com', 'ezanvakti.emushaf.net', 'cdn.jsdelivr.net']) {
     assert.ok(code.includes(`https://${host}`), `${host} kodda kullanılıyor`);
     assert.ok(privacy.includes(host), `GIZLILIK.md ${host} servisini listeler`);
   }
@@ -63,4 +69,8 @@ test('mağaza görselleri Play ölçülerinde', () => {
   const shots = readdirSync(new URL('store/ekran-goruntuleri/', root)).filter((f) => f.endsWith('.png'));
   assert.ok(shots.length >= 2 && shots.length <= 8, 'telefon için 2–8 ekran görüntüsü');
   for (const f of shots) assert.deepEqual(pngSize(`store/ekran-goruntuleri/${f}`), [1080, 1920], f);
+  // Play: öne çıkan görsel ve ekran görüntüleri 24 bit PNG (alfa kanalı yok) olmalı; simge 32 bit olabilir.
+  for (const f of ['store/one-cikan-gorsel-1024x500.png', ...shots.map((s) => `store/ekran-goruntuleri/${s}`)]) {
+    assert.deepEqual(pngColor(f), [8, 2], `${f}: 24 bit RGB, alfa yok`);
+  }
 });

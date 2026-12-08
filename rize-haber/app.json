@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rize Haber",
     "slug": "rize-haber",
-    "version": "1.29.0",
+    "version": "1.30.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.kidmandesign.rizehaber",
-      "versionCode": 43,
+      "versionCode": 44,
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -73,6 +73,7 @@
       ],
       "./plugins/withReleaseSigning",
       "./plugins/withoutUnusedServices",
+      "./plugins/withAsyncStorageSize",
       [
         "expo-audio",
         {

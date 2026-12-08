@@ -84,6 +84,16 @@ adb shell wm size 1080x1920
 adb shell wm density 420
 adb shell settings put system font_scale 1.0
 adb shell cmd uimode night no >/dev/null 2>&1 || true
+# Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok; saat cihazın o anki saati (uygulamadaki
+# geri sayımlarla tutarlı). Yalnızca ekran görüntülerini temizler, uygulamanın davranışını etkilemez.
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null 2>&1 || true; }
+adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+demo enter
+demo clock -e hhmm "$(adb shell date +%H%M | tr -d '\r')"
+demo battery -e level 100 -e plugged false
+demo network -e wifi show -e level 4
+demo network -e mobile show -e datatype none -e level 4
+demo notifications -e visible false
 
 adb install -r "$APK" >/dev/null
 # Bildirim izni (Android 13+) diyaloğu gezintiyi örtmesin.

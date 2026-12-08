@@ -1,6 +1,6 @@
 # Rize Haber – Gizlilik Politikası
 
-**Yürürlük tarihi:** 4 Aralık 2026
+**Yürürlük tarihi:** 8 Aralık 2026
 
 Rize Haber, Rize’nin haberlerini, hava durumunu, yaş çay alım fiyatını, döviz ve altın fiyatlarını,
 Çaykur Rizespor maç bilgilerini ve namaz vakitlerini sunan bağımsız bir mobil uygulamadır. Bu metin, uygulamanın hangi verileri
@@ -23,11 +23,16 @@ Aşağıdakiler yalnızca telefonunuzun uygulama depolamasında tutulur, hiçbir
 - Kaydettiğiniz haberler
 - Bildirim tercihleriniz (namaz vakti bildirimi için seçtiğiniz vakitler ve ses dahil)
 - Çevrimdışı kullanım için son indirilen haber, hava durumu, çay fiyatı, döviz/altın, Rizespor ve namaz vakti verileri
+- Açtığınız oyunların (Çay Hasadı, Çay Bahçem) ilerlemesi ve 3B Rize harita verisinin son indirilen sürümü
 - Ana ekran widget’larında gösterilen son veriler (haber başlıkları, hava, kurlar, maç bilgisi ve görünüm
   renkleri). Bunlar yalnızca sizin eklediğiniz widget’larda, telefonunuzun ana ekranında görünür; ana
   ekranınızı gören herkesin de görebileceğini unutmayın. Widget’ı kaldırmak için ana ekranda üzerine basılı tutun.
 
 Uygulamayı kaldırdığınızda bu bilgilerin tamamı silinir. Kaydedilen haberleri Ayarlar’dan da silebilirsiniz.
+Telefonunuzda Android’in kendi yedeklemesi açıksa bu bilgiler, diğer uygulamalarınızınki gibi Google
+hesabınıza yedeklenebilir ve uygulamayı yeniden kurduğunuzda geri gelebilir. Bu yedek Google tarafından sizin
+hesabınızda tutulur; geliştirici bu yedeğe erişemez. Yedeklemeyi telefonunuzun Ayarlar → Google → Yedekleme
+bölümünden yönetebilirsiniz.
 
 ## Uygulamanın bağlandığı servisler
 
@@ -40,10 +45,11 @@ gibi standart bağlantı bilgilerini kendi politikasına göre kaydedebilir.
 | Google Haberler (`news.google.com`) | Haber başlıkları |
 | Open-Meteo (`api.open-meteo.com`) | Hava durumu |
 | ESPN (`site.web.api.espn.com`) | Rizespor fikstür, skor, puan durumu ve kadro |
-| GitHub (`raw.githubusercontent.com`) | Güncel yaş çay alım fiyatı dosyası |
+| GitHub (`raw.githubusercontent.com`) | Güncel yaş çay alım fiyatı dosyası ve 3B Rize harita verisinin güncel sürümü |
 | Türkiye Cumhuriyet Merkez Bankası (`www.tcmb.gov.tr`) | Döviz kurları |
 | gold-api.com (`api.gold-api.com`) | Ons altın fiyatı (gram altın telefonda hesaplanır) |
 | Ezan Vakti API’leri (`ezanvakti.imsakiyem.com`, yedek olarak `ezanvakti.emushaf.net`) | Diyanet İşleri Başkanlığı’nın yayımladığı namaz vakitleri; istekte yalnızca seçtiğiniz ilçenin Diyanet kodu gönderilir |
+| jsDelivr (`cdn.jsdelivr.net`) | Yalnızca Ayarlar → Önizleme → 3B Rize açıldığında: 3B çizim kitaplığı (three.js). Harita verisi OpenStreetMap ve AWS Terrain Tiles kaynaklıdır ve uygulamanın içindedir |
 
 Bir habere veya kaynağa dokunduğunuzda ilgili sayfa telefonunuzun tarayıcısında açılır; o sayfaların gizlilik uygulamaları kendi sahiplerinin sorumluluğundadır.
 
