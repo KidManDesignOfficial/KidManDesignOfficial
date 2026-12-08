@@ -123,12 +123,13 @@ note "Ekran: ${W}×${H}, ${DENSITY:-?} dpi ($((W * 160 / ${DENSITY:-160})) dp ge
 DENSITY=${DENSITY:-420}
 adb shell settings put system font_scale 1.0
 adb shell cmd uimode night no >/dev/null 2>&1 || true
-# Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok; saat cihazın o anki saati (uygulamadaki
-# geri sayımlarla tutarlı). Yalnızca ekran görüntülerini temizler, uygulamanın davranışını etkilemez.
+# Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok. Saat Türkiye saatidir: emülatör UTC'de
+# çalışır ama uygulama namaz vakitlerini ve geri sayımları Türkiye saatine göre gösterir; ekran görüntüsünde
+# ikisi tutarlı olsun. Yalnızca ekran görüntülerini temizler, uygulamanın davranışını etkilemez.
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null 2>&1 || true; }
 adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
 demo enter
-demo clock -e hhmm "$(adb shell date +%H%M | tr -d '\r')"
+demo clock -e hhmm "$(TZ=Europe/Istanbul date +%H%M)"
 demo battery -e level 100 -e plugged false
 demo network -e wifi show -e level 4
 demo network -e mobile show -e datatype none -e level 4
