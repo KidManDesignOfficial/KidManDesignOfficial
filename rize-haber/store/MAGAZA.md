@@ -6,7 +6,7 @@ Bu klasör Play Console’a girilecek her şeyi içerir. Sırayla ilerleyin; her
 |---|---|
 | `uygulama-simgesi-512.png` | Mağaza simgesi (512×512) |
 | `one-cikan-gorsel-1024x500.png` | Öne çıkan görsel |
-| `ekran-goruntuleri/01…08.png` | Telefon ekran görüntüleri (1080×1920, 8 adet; 01–07 1.17, 08 1.18 arayüzü — karelerde görünen bölümler güncel sürümde değişmedi; 08’in başlığı 1.19.2’de tema seçimi kaldırılınca güncellendi) |
+| `ekran-goruntuleri/01…08.png` | Telefon ekran görüntüleri (1080×1920, 8 adet, 1.30.0 arayüzü; Android 14 emülatöründe 411 dp ekrandan): haberler, Rizespor, yaş çay fiyatı, döviz-altın, hava, namaz vakitleri, çay oyunları, fikstür |
 | `ACIKLAMA.txt` | Tam açıklama (kopyala-yapıştır) |
 | `SURUM-NOTLARI.txt` | “Bu sürümdeki yenilikler” |
 
@@ -21,8 +21,11 @@ anahtarıyla imzalandı” satırı görünmelidir).
 **Yayın öncesi denetim (1.30.0):** 64 bit yerel kitaplıklar 16 KB sayfa boyutuna hizalı (Play şartı) · R8
 küçültme açık, eşleme (mapping) ve yerel hata ayıklama sembolleri AAB’nin içinde (Play Console çökme
 kayıtlarını kendiliğinden okunur hâle getirir) · cihaza göre indirme boyutu yaklaşık 12–14 MB · emülatör
-testi her derlemede Android 8.0 (360 dp dar ekran), 14 ve 16’da (411 dp) altı sekmeyi, oyunları, 3B Rize’yi, internetsiz açılışı, büyük
-yazıyı, koyu görünümü ve 1.500 rastgele dokunuşu dener; çökme, ANR ya da JavaScript hatası derlemeyi düşürür ·
+testi her derlemede Android 8.0 (360 dp dar ekran, güncellenmemiş WebView), 14 ve 16’da (411 dp, Türkiye saat dilimi)
+altı sekmeyi, oyunları, 3B Rize’yi, internetsiz açılışı, büyük yazıyı, koyu görünümü ve 1.500 rastgele dokunuşu
+dener; çökme, ANR ya da JavaScript hatası derlemeyi düşürür (emülatörün kendisi koparsa bir kez yeniden denenir) ·
+eski WebView’larda da 3B ve oyun katmanları tam ekran; 3B açılamazsa nedeni (internet / eski WebView / WebGL)
+doğru söylenir · saati henüz açıklanmamış maçlarda kaynağın yer tutucu saati gösterilmez, hatırlatma kurulmaz ·
 her sekme ayrı bir hata güvencesiyle sarılı (bir bölümdeki sorun uygulamayı kapatmaz) · çevrimdışı önbellek
 sınırı 6 MB’tan 25 MB’a çıkarıldı (bugünkü kullanım ~2 MB) · kullanılmayan konum servisleri manifestten çıkarıldı.
 
