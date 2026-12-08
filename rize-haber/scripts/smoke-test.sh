@@ -47,18 +47,28 @@ run() {
 }
 
 shot() { adb exec-out screencap -p > "$OUT/ekran/$1.png" 2>/dev/null || true; }
+# Ekran ağacını döker. `uiautomator dump` ekranın ~1 sn boşta kalmasını bekler; saniyelik geri sayım olan
+# ekranlarda (Rizespor) bu hiç gerçekleşmez ve araç "could not get idle state" der, ama çıkış kodu yine 0'dır.
+# Bu yüzden eski dosya önce silinir ve başarı çıktıdaki "dumped to" ibaresinden anlaşılır.
 dump() {
-  local i
+  local i res
   for i in 1 2 3; do
-    if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
+    adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+    res=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r')
+    if echo "$res" | grep -q "dumped to"; then
       adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' > "$OUT/ui.txt"
       return 0
     fi
-    sleep 2
+    sleep 1
   done
   : > "$OUT/ui.txt"
+  echo "  (ekran ağacı alınamadı: ${res:-yanıt yok})"
   return 1
 }
+# Bulunamayan öğe için tanı: o anki ekran ağacı ve görüntüsü ayrı dosyaya.
+evidence() { cp "$OUT/ui.txt" "$OUT/tani-$1.txt" 2>/dev/null; shot "tani-$1"; }
+# dp cinsinden konuma dokun (ekran yoğunluğuna göre piksele çevrilir).
+tap_dp() { adb shell input tap $(($1 * DENSITY / 160)) $(($2 * DENSITY / 160)); }
 # $1: öznitelik (text|content-desc), $2: değer → öğenin merkezine dokun. Bulunamazsa 1 döner.
 tap_el() {
   local b
@@ -83,7 +93,8 @@ scroll_tap() {
 scroll_down() { swipe_up 78 31; sleep 1.5; }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
 foreground() { adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" | grep -q "$PKG"; }
-# Ekranda ErrorBoundary yedeği var mı?
+# Ekranda ErrorBoundary yedeği var mı? (Ekran ağacı alınamayan ekranlarda da kaçmaz: ErrorBoundary yakaladığı
+# hatayı console.error ile yazar; sondaki "JavaScript hatası" denetimi bunu yakalar.)
 boundary_ok() {
   dump
   if grep -qF 'text="Bu bölüm açılamadı"' "$OUT/ui.txt"; then fail "$1: ErrorBoundary devreye girdi"; return 1; fi
@@ -108,7 +119,8 @@ SIZE=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
 W=${SIZE%x*}; H=${SIZE#*x}
 [ -n "$W" ] && [ -n "$H" ] || { W=1080; H=1920; }
 DENSITY=$(adb shell wm density | tr -d '\r' | grep -oE '[0-9]+' | tail -1)
-note "Ekran: ${W}×${H}, ${DENSITY:-?} dpi"
+note "Ekran: ${W}×${H}, ${DENSITY:-?} dpi ($((W * 160 / ${DENSITY:-160})) dp genişlik)"
+DENSITY=${DENSITY:-420}
 adb shell settings put system font_scale 1.0
 adb shell cmd uimode night no >/dev/null 2>&1 || true
 # Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok; saat cihazın o anki saati (uygulamadaki
@@ -167,14 +179,30 @@ step_tabs() {
 step_screens() {
   go_tab rizespor
   sleep 4
-  dump
-  if tap_el content-desc "Maç merkezini aç"; then
+  local opened=0
+  if dump; then
+    if tap_el content-desc "Maç merkezini aç"; then opened=1; fi
+  else
+    # Saniyelik geri sayım yüzünden ekran ağacı alınamıyor: maç kartının ortasına (saat yazısı, ≈259 dp;
+    # 360 ve 411 dp ekranda ölçüldü) dokunulur. Kartta düğme olmayan bu bölge Maç Merkezi'ni açar.
+    tap_dp $((W * 80 / DENSITY)) 259
+    opened=2
+  fi
+  if [ "$opened" -gt 0 ]; then
     sleep 8
     shot 20-mac-merkezi
-    boundary_ok "Maç Merkezi"
-    adb shell input keyevent 4
+    if dump && grep -qF 'content-desc="Kapat"' "$OUT/ui.txt"; then
+      boundary_ok "Maç Merkezi"
+      note "Maç Merkezi açıldı$([ "$opened" = 2 ] && echo ' (konumdan dokunarak)')"
+      tap_el content-desc "Kapat" || adb shell input keyevent 4
+    else
+      evidence mac-merkezi
+      note "Maç Merkezi açıldığı doğrulanamadı (tani-mac-merkezi.png)"
+      adb shell input keyevent 4
+    fi
     sleep 2
   else
+    evidence mac-merkezi
     note "Maç Merkezi düğmesi yok (sıradaki maç verisi gelmemiş olabilir)"
   fi
   check_alive "Maç Merkezi" || return
@@ -188,6 +216,7 @@ step_screens() {
     sleep 3
     check_alive "Çay Hasadı" || return
   else
+    evidence cay-hasadi
     fail "Çay Hasadı düğmesi bulunamadı"
   fi
   go_tab tea
@@ -199,6 +228,7 @@ step_screens() {
     sleep 3
     check_alive "Çay Bahçem" || return
   else
+    evidence cay-bahcem
     fail "Çay Bahçem düğmesi bulunamadı"
   fi
   boundary_ok "Çay (oyunlardan sonra)"
@@ -210,19 +240,21 @@ step_screens() {
     boundary_ok "Ayarlar"
     scroll_down
     shot 24-ayarlar-asagi
-    if scroll_tap content-desc "3B Rize şehir modelini aç" 10; then
+    if scroll_tap content-desc "3B Rize şehir modelini aç" 16; then
       sleep 45
       shot 25-3b-rize
       adb shell input keyevent 4
       sleep 3
       check_alive "3B Rize" || return
     else
-      fail "3B Rize satırı bulunamadı"
+      evidence 3b-rize
+      fail "3B Rize satırı bulunamadı (tani-3b-rize.txt/png)"
     fi
     dump
     tap_el content-desc "Ayarları kapat" || adb shell input keyevent 4
     sleep 2
   else
+    evidence ayarlar
     fail "Ayarlar düğmesi bulunamadı"
   fi
 }
