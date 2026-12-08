@@ -172,13 +172,19 @@ jobs:
       matrix:
         # Emülatörün kendi donanım profili (ekran 1080×1920): API 26 en yaygın dar ekran genişliği olan
         # 360 dp'yi (480 dpi), API 34 ve 36 ise 411 dp'yi (420 dpi; mağaza ekran görüntüleri buradan) dener.
+        # API 34/36: cihaz saati Türkiye saat diliminde (gerçek kullanıcı gibi); WebView'ın Vulkan yolu kapalı —
+        # yazılımsal GPU'da oyunlar kapandıktan sonra emülatörü düşürüyordu. API 26 bilerek UTC'de kalır:
+        # uygulamanın vakitleri cihaz saat diliminden bağımsız Türkiye saatiyle gösterdiği de sınansın.
         include:
           - api-level: 26
             profile: Nexus 5
+            emu-extra: ''
           - api-level: 34
             profile: pixel_2
+            emu-extra: -timezone Europe/Istanbul -feature -Vulkan
           - api-level: 36
             profile: pixel_2
+            emu-extra: -timezone Europe/Istanbul -feature -Vulkan
     steps:
       - uses: actions/checkout@v4
 
@@ -202,6 +208,8 @@ jobs:
           # `wm size` ile ekranı sonradan büyütmek yazılımsal GPU'da emülatörü düşürüyordu (API 34/36);
           # gerçek telefon ölçüsü bu yüzden profille verilir.
           profile: ${{ matrix.profile }}
+          # İlk beşi eylemin varsayılanı; ardından sürüme özgü seçenekler.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ matrix.emu-extra }}
           cores: 3
           ram-size: 3072M
           disable-animations: true

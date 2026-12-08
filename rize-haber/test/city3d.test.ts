@@ -7,7 +7,9 @@ import { parseCityData, newerCityData, type CityData } from '../src/city3d/cityD
 import { DAY_NIGHT_JS } from '../src/city3d/dayNightCycle.ts';
 import { DEM_TERRAIN_JS } from '../src/city3d/demTerrain.ts';
 import { LANDSCAPE_BUILDER_JS } from '../src/city3d/landscapeBuilder.ts';
-import { CITY3D_PAGE_JS, THREE_URL, city3dHtml } from '../src/city3d/mainScene.ts';
+import { CITY3D_ERRORS, CITY3D_PAGE_JS, THREE_URL, city3dHtml } from '../src/city3d/mainScene.ts';
+import { cafeHtml } from '../src/cafe/cafePage.ts';
+import { harvestHtml } from '../src/harvest/harvestPage.ts';
 import { PEDESTRIAN_SIM_JS } from '../src/city3d/pedestrianSim.ts';
 import { ROAD_BUILDER_JS } from '../src/city3d/roadAndSidewalkBuilder.ts';
 import { TRAFFIC_RENDER_JS } from '../src/city3d/trafficRender.ts';
@@ -270,6 +272,27 @@ test('sayfa: gömülebilir, sabit three.js sürümü, atıflar ve kaçış', () 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(scripts.length, 2);
   for (const s of scripts) assert.doesNotThrow(() => new Function(s));
+});
+
+test('hata ekranı: eski WebView ile internet yokluğu ayrılır; metinler sayfaya geçer', () => {
+  for (const kind of ['offline', 'webview', 'webgl', 'script'] as const) {
+    const [title, step] = CITY3D_ERRORS[kind];
+    assert.ok(title.length > 0 && step.length > 0, kind);
+  }
+  assert.match(CITY3D_ERRORS.webview[1], /Android System WebView/);
+  assert.ok(CITY3D_PAGE_JS.includes("e.name === 'SyntaxError' ? 'webview' : 'offline'"), 'çözümleme hatası WebView sayılır');
+  const opts = JSON.parse(city3dHtml({ data: DATA }).match(/window\.CITY_OPTIONS=(\{[^<]*?\});/)![1]);
+  assert.deepEqual(opts.errors, CITY3D_ERRORS);
+});
+
+// Android 8–10'da güncellenmemiş WebView (ör. Chrome 69) `inset` kısaltmasını tanımaz: katmanlar ekranı kaplamaz.
+test('WebView sayfaları eski WebView’da da tam ekran katman kurar (inset kısaltması yok)', () => {
+  const pages = { '3B Rize': city3dHtml({ data: DATA }), 'Çay Hasadı': harvestHtml({ best: 0, price: 1 }), 'Çay Bahçem': cafeHtml({ save: null }) };
+  for (const [name, html] of Object.entries(pages)) {
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)![1];
+    assert.ok(!/(^|[;{\s])inset\s*:/.test(css), `${name}: inset kullanılmaz`);
+    assert.ok(css.includes('position:fixed;top:0;right:0;bottom:0;left:0'), `${name}: tam ekran katman`);
+  }
 });
 
 // ------------------------------------------------------------------ Faz 2: trafik ve yayalar

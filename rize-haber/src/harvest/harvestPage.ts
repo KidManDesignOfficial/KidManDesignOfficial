@@ -930,7 +930,7 @@ export const HARVEST_PAGE_JS = String.raw`
 const CSS = `
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#2f6233;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10301a;overscroll-behavior:none}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;display:block}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(var(--top,0px) + 10px) 12px 0;display:flex;gap:8px;align-items:center;pointer-events:none}
 #hud>*{pointer-events:auto}
 #close{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.88);font-size:26px;line-height:1;color:#10301a;box-shadow:0 2px 8px rgba(0,0,0,.18);flex:none}
@@ -953,7 +953,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2f6233;font-family:sy
 #hire.full{background:rgba(242,193,78,.25);color:#ffe3a3}
 #hireFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(180,240,110,.32)}
 #hireTx{position:relative}
-#ov{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:calc(var(--top,0px) + 16px) 12px calc(var(--bottom,0px) + 16px);background:rgba(8,28,14,.35)}
+#ov{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:flex-end;justify-content:center;padding:calc(var(--top,0px) + 16px) 12px calc(var(--bottom,0px) + 16px);background:rgba(8,28,14,.35)}
 #ov.on{display:flex}
 #panel{width:100%;max-width:440px;max-height:100%;overflow:auto;background:rgba(8,32,18,.93);color:#fff;border-radius:24px;padding:20px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #panel h2{margin:0 0 6px;font-size:28px;font-weight:900}

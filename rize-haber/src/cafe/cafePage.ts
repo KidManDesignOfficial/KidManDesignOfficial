@@ -927,7 +927,7 @@ export const CAFE_PAGE_JS = String.raw`
 const CSS = `
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#4d7f45;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b1d12;overscroll-behavior:none}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(var(--top,0px) + 8px) 8px 6px;display:flex;gap:6px;align-items:center;pointer-events:none}
 #hud>*{pointer-events:auto}
@@ -956,7 +956,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip.busy{opacity:.72}
 .chip .prog{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:rgba(0,0,0,.08);overflow:hidden}
 .chip .prog em{display:block;height:100%;width:0;background:#4caf50}
-#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(var(--top,0px) + 16px) 14px calc(var(--bottom,0px) + 16px);background:rgba(18,32,20,.5)}
+#ov{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;padding:calc(var(--top,0px) + 16px) 14px calc(var(--bottom,0px) + 16px);background:rgba(18,32,20,.5)}
 #ov.on{display:flex}
 #panel{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#fff8ec;border-radius:22px;padding:18px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);-webkit-user-select:text;user-select:text}
 #panel h2{margin:0 0 6px;font-size:24px;color:#2e5e33}

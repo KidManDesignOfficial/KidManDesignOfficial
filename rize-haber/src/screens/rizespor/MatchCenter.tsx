@@ -204,7 +204,8 @@ function MatchCenterBody({ initial, standings, onClose }: { initial: Match; stan
 
   const crest = (id: string, abbr: string) => (
     <View style={[styles.crest, id === RIZESPOR_ID && styles.crestUs]}>
-      <Text style={[styles.crestText, id === RIZESPOR_ID && styles.crestTextUs]}>{abbr.slice(0, 3) || '?'}</Text>
+      {/* Kulübün yerleşik kısaltması (ESPN "CAY" verir); sıradaki maç kartıyla aynı. */}
+      <Text style={[styles.crestText, id === RIZESPOR_ID && styles.crestTextUs]}>{id === RIZESPOR_ID ? 'ÇRS' : abbr.slice(0, 3) || '?'}</Text>
     </View>
   );
 

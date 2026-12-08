@@ -4,9 +4,9 @@
 #
 #   1. Soğuk açılış süresi, tanıtım ekranı ve "Tanıtımı geç"
 #   2. Altı sekmenin her biri (bağlantıyla) → bekle → ekran görüntüsü → aşağı kaydır → ekran görüntüsü
-#   3. Maç Merkezi, Çay Hasadı ve Çay Bahçem oyunları, Ayarlar ve 3B Rize (WebView/WebGL)
-#   4. Android geri tuşu: önce açılış sekmesine döner, sonra uygulamayı arka plana alır
-#   5. Koyu görünüm, büyük yazı (font_scale 1.3), internetsiz açılış, süreç öldürülüp yeniden açılma
+#   3. Android geri tuşu: önce açılış sekmesine döner, sonra uygulamayı arka plana alır
+#   4. Koyu görünüm, büyük yazı (font_scale 1.3), internetsiz açılış, süreç öldürülüp yeniden açılma
+#   5. Maç Merkezi, Çay Hasadı ve Çay Bahçem oyunları, Ayarlar ve 3B Rize (WebView/WebGL)
 #   6. Rastgele dokunuş testi (monkey, sabit tohum: her çalıştırmada aynı)
 #   7. Bellek ölçümü, ana ekran widget kaydı
 #
@@ -121,11 +121,14 @@ W=${SIZE%x*}; H=${SIZE#*x}
 DENSITY=$(adb shell wm density | tr -d '\r' | grep -oE '[0-9]+' | tail -1)
 note "Ekran: ${W}×${H}, ${DENSITY:-?} dpi ($((W * 160 / ${DENSITY:-160})) dp genişlik)"
 DENSITY=${DENSITY:-420}
+TZ_DEV=$(adb shell getprop persist.sys.timezone | tr -d '\r')
+note "Cihaz saat dilimi: ${TZ_DEV:-?} · WebView: $(adb shell dumpsys webviewupdate 2>/dev/null | tr -d '\r' | grep -oE 'Current WebView package \(name, version\): \([^)]*\)' | grep -oE '[0-9][0-9.]+' | head -1)"
 adb shell settings put system font_scale 1.0
 adb shell cmd uimode night no >/dev/null 2>&1 || true
-# Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok. Saat Türkiye saatidir: emülatör UTC'de
-# çalışır ama uygulama namaz vakitlerini ve geri sayımları Türkiye saatine göre gösterir; ekran görüntüsünde
-# ikisi tutarlı olsun. Yalnızca ekran görüntülerini temizler, uygulamanın davranışını etkilemez.
+# Durum çubuğu demo modu: tam pil, tam sinyal, bildirim simgesi yok. Saat Türkiye saatidir: uygulama namaz
+# vakitlerini ve geri sayımları Türkiye saatine göre gösterir; ekran görüntüsünde ikisi tutarlı olsun (UTC'de
+# çalışan API 26 için gerekli; API 34/36 zaten Türkiye saat diliminde açılır ve orada demo saati yok sayılabilir).
+# Yalnızca ekran görüntülerini temizler, uygulamanın davranışını etkilemez.
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null 2>&1 || true; }
 adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
 demo enter
@@ -379,13 +382,15 @@ step_measure() {
   [ "$count" -ge 5 ] || fail "Widget kaydı eksik ($count/5)"
 }
 
+# WebView'lı alt ekranlar (oyunlar, 3B) sona yakın: yazılımsal GPU'lu emülatör orada düşerse önceki
+# bölümlerin sonuçları yine de alınmış olur.
 run "Açılış" step_launch
 run "Sekmeler" step_tabs
-run "Alt ekranlar" step_screens
 run "Geri tuşu" step_back
 run "Görünüm" step_appearance
 run "İnternetsiz" step_offline
 run "Süreç öldürme" step_kill
+run "Alt ekranlar" step_screens
 run "Rastgele dokunuş" step_monkey
 run "Ölçümler" step_measure
 

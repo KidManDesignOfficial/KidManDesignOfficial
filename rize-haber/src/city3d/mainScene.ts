@@ -24,6 +24,17 @@ import { TRAFFIC_SIM_JS } from './trafficSim.ts';
 export const THREE_VERSION = '0.186.1';
 export const THREE_URL = `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/build/three.module.js`;
 
+/** 3B sahne açılamazsa nedeni: internet yok, WebView eski, WebGL 2 yok ya da beklenmeyen hata. */
+export type City3DErrorKind = 'offline' | 'webview' | 'webgl' | 'script';
+
+/** Hata ekranındaki başlık ve açıklama (her nedenin kullanıcıya söylediği çözüm). */
+export const CITY3D_ERRORS: Record<City3DErrorKind, [title: string, step: string]> = {
+  offline: ['3B motor yüklenemedi', 'İlk açılışta 3B motoru (three.js) için internet gerekir.'],
+  webview: ['WebView sürümü eski', 'Google Play’den “Android System WebView” uygulamasını güncelleyip yeniden deneyin.'],
+  webgl: ['Cihaz 3B çizimi desteklemiyor', 'WebGL 2 desteklenmiyor.'],
+  script: ['Sahne kurulamadı', 'Beklenmeyen bir hata oluştu.'],
+};
+
 /** Sayfaya gönderilen komutlar. */
 export type City3DCommand =
   | { type: 'pause' }
@@ -34,7 +45,7 @@ export type City3DCommand =
 export type City3DMessage =
   | { type: 'progress'; step: string; value: number }
   | { type: 'ready'; buildings: number; roads: number; ms: number }
-  | { type: 'error'; reason: 'offline' | 'webgl' | 'script'; detail?: string }
+  | { type: 'error'; reason: City3DErrorKind; detail?: string }
   | { type: 'close' };
 
 export const CITY3D_PAGE_JS = String.raw`
@@ -663,7 +674,12 @@ export const CITY3D_PAGE_JS = String.raw`
     try {
       var mod = await import(OPT.threeUrl);
       THREE = mod;
-    } catch (e) { post({ type: 'error', reason: 'offline', detail: String(e && e.message || e) }); showError('offline'); return; }
+    } catch (e) {
+      // Ağ hatası TypeError ("Failed to fetch…") verir. SyntaxError ise kitaplık indi ama bu WebView onu
+      // çözümleyemedi: sürüm eski (ör. güncellenmemiş Android 8/9). Kullanıcıya doğru çözüm söylensin.
+      var kind = e && e.name === 'SyntaxError' ? 'webview' : 'offline';
+      post({ type: 'error', reason: kind, detail: String(e && e.message || e) }); showError(kind); return;
+    }
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch (e) { post({ type: 'error', reason: 'webgl' }); showError('webgl'); return; }
@@ -703,8 +719,10 @@ export const CITY3D_PAGE_JS = String.raw`
     }
   }
   function showError(kind) {
-    $('ldTitle').textContent = kind === 'offline' ? '3B motor yüklenemedi' : kind === 'webgl' ? 'Cihaz 3B çizimi desteklemiyor' : 'Sahne kurulamadı';
-    $('ldStep').textContent = kind === 'offline' ? 'İlk açılışta 3B motoru (three.js) için internet gerekir.' : kind === 'webgl' ? 'WebGL 2 desteklenmiyor.' : 'Beklenmeyen bir hata oluştu.';
+    var errors = OPT.errors || {};
+    var text = errors[kind] || errors.script || ['Sahne kurulamadı', ''];
+    $('ldTitle').textContent = text[0];
+    $('ldStep').textContent = text[1];
     $('ldBar').style.width = '0';
   }
   start();
@@ -715,7 +733,7 @@ const CSS = `
 :root{--top:0px;--bottom:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fb7c9;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
-#stage{position:fixed;inset:0}
+#stage{position:fixed;top:0;right:0;bottom:0;left:0}
 canvas{display:block;touch-action:none}
 .pill{background:rgba(14,24,34,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px}
 #top{position:fixed;left:12px;right:12px;top:calc(var(--top) + 10px);display:flex;gap:8px;align-items:center;pointer-events:none;z-index:6}
@@ -736,7 +754,7 @@ input[type=range]{flex:1;accent-color:#ffc56a;height:28px}
 #attr{font-size:10.5px;opacity:.9;padding:3px 8px;align-self:flex-start;border-radius:8px}
 #hint{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);padding:12px 16px;text-align:center;font-size:13px;line-height:1.5;transition:opacity .6s;pointer-events:none}
 #hint.gone{opacity:0}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#20354a,#3d6b54);transition:opacity .5s;z-index:5}
+#load{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:linear-gradient(#20354a,#3d6b54);transition:opacity .5s;z-index:5}
 #load.gone{opacity:0;pointer-events:none}
 #ldBox{width:min(320px,80vw);text-align:center}
 #ldTitle{font-size:18px;font-weight:800;margin-bottom:6px}
@@ -797,7 +815,7 @@ export function city3dHtml({ data, reduced = false, threeUrl = THREE_URL, debug 
     '<script>window.CITY_DATA=' +
     esc(data) +
     ';window.CITY_OPTIONS=' +
-    esc({ reduced, threeUrl, debug }) +
+    esc({ reduced, threeUrl, debug, errors: CITY3D_ERRORS }) +
     ';</script><script>' +
     DEM_TERRAIN_JS +
     BUILDING_BUILDER_JS +
