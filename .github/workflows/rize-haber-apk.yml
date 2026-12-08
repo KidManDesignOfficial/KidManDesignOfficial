@@ -106,12 +106,23 @@ jobs:
             echo "::error::Beklenmeyen izin (konum, reklam kimliği ya da mikrofon) pakete girdi; mağaza beyanları bununla çelişir."
             exit 1
           fi
-          # Namaz vakti bildiriminin sesi JS'den adıyla çağrılır; kaynak küçültme açılırsa sessizce silinebilir.
+          # Namaz vakti bildiriminin sesleri JS'den adıyla çağrılır; kaynak küçültme açılırsa sessizce silinebilir.
           # Release derlemesi dosya yollarını kısaltır (res/xy.wav), ad ise kaynak tablosunda kalır: tablodan denetlenir.
-          if ! "$AAPT2" dump resources "$APK" | grep -qE "resource 0x[0-9a-f]+ raw/vakit_tinisi$"; then
-            echo "::error::Vakit tınısı (res/raw/vakit_tinisi.wav) pakette yok; namaz vakti bildirimi sessiz kalır."
+          "$AAPT2" dump resources "$APK" > kaynaklar.txt
+          for SES in vakit_tinisi ezan_sesi; do
+            if ! grep -qE "resource 0x[0-9a-f]+ raw/$SES$" kaynaklar.txt; then
+              echo "::error::Bildirim sesi (res/raw/$SES.wav) pakette yok; namaz vakti bildirimi sessiz kalır."
+              exit 1
+            fi
+          done
+          # Kullanılmayan konum servisleri (plugins/withoutUnusedServices.js) manifestten çıkarılmış olmalı;
+          # ön plan servisi türü olarak yalnızca beklenenler kalmalı.
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > manifest.txt
+          if grep -qE "LocationTaskService|LocationForegroundService" manifest.txt; then
+            echo "::error::Konum servisleri manifestte; Play beyanlarıyla çelişir."
             exit 1
           fi
+          grep -E "targetSdkVersion|minSdkVersion|versionCode|versionName" manifest.txt | head -4
 
       - uses: actions/upload-artifact@v4
         with:
@@ -146,11 +157,16 @@ jobs:
           path: rize-haber/android/app/build/outputs/bundle/release/*.aab
           retention-days: 90
 
-  # APK'yı Android emülatöründe açar; açılışta çöken bir sürüm "başarılı" görünmesin.
+  # APK'yı Android emülatöründe açar ve gezer; çöken ya da hata veren bir sürüm "başarılı" görünmesin.
+  # Üç Android sürümünde (8.0, 14 ve hedef 16) uçtan uca gezinti: scripts/smoke-test.sh.
   smoke-test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [26, 34, 36]
     steps:
       - uses: actions/checkout@v4
 
@@ -168,7 +184,7 @@ jobs:
       - name: Emülatörde aç
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -177,6 +193,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: smoke-test-kayitlari
+          name: smoke-test-kayitlari-api${{ matrix.api-level }}
           path: smoke/
           retention-days: 14

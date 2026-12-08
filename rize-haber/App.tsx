@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { RootBoundary, ScreenBoundary } from './src/components/ErrorBoundary';
 import { ICON_FONT, Icon, type IconName } from './src/components/Icon';
 import { FadeInView } from './src/components/motion';
 import { HeaderTitle, TabBar } from './src/components/TabBar';
@@ -88,11 +89,13 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider initial={stored}>
-        <FavoritesProvider>
-          {onboarded ? <Main /> : <Onboarding onDone={() => setOnboarded(true)} />}
-        </FavoritesProvider>
-      </ThemeProvider>
+      <RootBoundary>
+        <ThemeProvider initial={stored}>
+          <FavoritesProvider>
+            {onboarded ? <Main /> : <Onboarding onDone={() => setOnboarded(true)} />}
+          </FavoritesProvider>
+        </ThemeProvider>
+      </RootBoundary>
     </SafeAreaProvider>
   );
 }
@@ -308,44 +311,62 @@ function Main() {
         {/* Ekranlar bağlı kalır; sekme değişince yüklenen veri ve kaydırma konumu korunur. */}
         <View style={styles.body}>
           <FadeInView visible={!showSettings && tab === 'news' && !showSaved} style={styles.screen}>
-            <NewsScreen active={newsVisible && !showSaved} sky={rizeSky} />
+            <ScreenBoundary name="Haberler">
+                <NewsScreen active={newsVisible && !showSaved} sky={rizeSky} />
+              </ScreenBoundary>
           </FadeInView>
           <FadeInView visible={!showSettings && tab === 'news' && showSaved} style={styles.screen}>
-            <SavedScreen sky={rizeSky} active={newsVisible && showSaved} />
+            <ScreenBoundary name="Kaydedilenler">
+                <SavedScreen sky={rizeSky} active={newsVisible && showSaved} />
+              </ScreenBoundary>
           </FadeInView>
           {mounted('rizespor') ? (
             <FadeInView visible={!showSettings && tab === 'rizespor'} style={styles.screen}>
-              <RizesporScreen openMatchId={openMatchId} active={club} />
+              <ScreenBoundary name="Rizespor">
+                <RizesporScreen openMatchId={openMatchId} active={club} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {mounted('tea') ? (
             <FadeInView visible={teaVisible} style={styles.screen}>
-              <TeaScreen active={teaVisible} />
+              <ScreenBoundary name="Çay">
+                <TeaScreen active={teaVisible} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {mounted('economy') ? (
             <FadeInView visible={economyVisible} style={styles.screen}>
-              <EconomyScreen active={economyVisible} onOpenTea={openTea} />
+              <ScreenBoundary name="Ekonomi">
+                <EconomyScreen active={economyVisible} onOpenTea={openTea} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {mounted('weather') ? (
             <FadeInView visible={weatherVisible} style={styles.screen}>
-              <WeatherScreen active={weatherVisible} onSkyColors={setWeatherChrome} />
+              <ScreenBoundary name="Hava">
+                <WeatherScreen active={weatherVisible} onSkyColors={setWeatherChrome} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {mounted('prayer') ? (
             <FadeInView visible={prayerVisible} style={styles.screen}>
-              <PrayerScreen active={prayerVisible} onPhase={setPrayerPhase} />
+              <ScreenBoundary name="İmsakiye">
+                <PrayerScreen active={prayerVisible} onPhase={setPrayerPhase} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {DISCOVER_ENABLED && mounted('rize') ? (
             <FadeInView visible={!showSettings && tab === 'rize'} style={styles.screen}>
-              <DiscoverScreen active={!showSettings && tab === 'rize'} />
+              <ScreenBoundary name="Keşfet">
+                <DiscoverScreen active={!showSettings && tab === 'rize'} />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
           {mounted('settings') ? (
             <FadeInView visible={showSettings} style={styles.screen}>
-              <SettingsScreen />
+              <ScreenBoundary name="Ayarlar">
+                <SettingsScreen />
+              </ScreenBoundary>
             </FadeInView>
           ) : null}
         </View>
